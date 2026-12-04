@@ -1,0 +1,3 @@
+db.url=jdbc:mysql://localhost:3306/tutorfinder?serverTimezone=UTC&useSSL=false&allowPublicKeyRetrieval=true
+db.username=root
+db.password=LA_TUA_PASSWORD_QUI
