@@ -1,0 +1,383 @@
+:root {
+    --bg-page: #F4F6F9;
+    --bg-card: #FFFFFF;
+    --primary-blue: #1D5CE5;
+    --primary-blue-hover: #1648B8;
+    --text-dark: #111827;
+    --text-muted: #6B7280;
+    --border-light: #D1D5DB;
+    --border-subtle: #E5E7EB;
+    --radius-card: 16px;
+    --radius-btn: 8px;
+}
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+}
+
+body {
+    background-color: var(--bg-page);
+    color: var(--text-dark);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+
+/* =========================================
+   1. NAVBAR
+   ========================================= */
+.navbar {
+    background-color: var(--bg-card);
+    border-bottom: 1px solid var(--border-subtle);
+    padding: 0.9rem 1.5rem;
+}
+
+.navbar-inner {
+    max-width: 1120px;
+    margin: 0 auto;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.brand-logo {
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: var(--primary-blue);
+    text-decoration: none;
+    letter-spacing: -0.5px;
+}
+
+.nav-actions {
+    display: flex;
+    gap: 0.75rem;
+    align-items: center;
+    margin-right: 2rem;
+}
+
+.nav-btn {
+    width: auto;
+    margin: 0;
+    padding: 0.55rem 1.25rem;
+    font-size: 0.9rem;
+}
+
+/* =========================================
+   2. BOTTONI E FORM CONDIVISI
+   ========================================= */
+.btn {
+    display: block;
+    width: 100%;
+    padding: 0.8rem 1rem;
+    border-radius: var(--radius-btn);
+    font-size: 0.95rem;
+    font-weight: 600;
+    text-align: center;
+    text-decoration: none;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+
+.btn-primary {
+    background-color: var(--primary-blue);
+    color: #FFFFFF;
+    border: none;
+}
+
+.btn-primary:hover {
+    background-color: var(--primary-blue-hover);
+}
+
+.btn-outline-primary {
+    background-color: #FFFFFF;
+    color: var(--primary-blue);
+    border: 1.5px solid var(--primary-blue);
+}
+
+.btn-outline-primary:hover {
+    background-color: #F0F5FF;
+}
+
+.btn-outline-neutral {
+    background-color: #FFFFFF;
+    color: var(--text-dark);
+    border: 1px solid var(--border-light);
+}
+
+.btn-outline-neutral:hover {
+    background-color: #F9FAFB;
+}
+
+.form-group {
+    margin-bottom: 1.15rem;
+}
+
+.form-group label {
+    display: block;
+    font-size: 0.875rem;
+    font-weight: 600;
+    margin-bottom: 0.4rem;
+    color: var(--text-dark);
+}
+
+.form-control {
+    width: 100%;
+    padding: 0.75rem 0.9rem;
+    border: 1px solid var(--border-light);
+    border-radius: var(--radius-btn);
+    font-size: 0.95rem;
+    transition: border-color 0.2s;
+}
+
+.form-control:focus {
+    outline: none;
+    border-color: var(--primary-blue);
+}
+
+.alert {
+    padding: 0.75rem 1rem;
+    border-radius: var(--radius-btn);
+    font-size: 0.875rem;
+    margin-bottom: 1.25rem;
+    text-align: center;
+}
+
+.alert-error {
+    background-color: #FEF2F2;
+    color: #B91C1C;
+    border: 1px solid #FECACA;
+}
+
+.alert-success {
+    background-color: #ECFDF5;
+    color: #047857;
+    border: 1px solid #A7F3D0;
+}
+
+/* =========================================
+   3. LANDING PAGE (index.jsp)
+   ========================================= */
+.landing-wrapper {
+    flex: 1;
+    max-width: 1120px;
+    width: 100%;
+    margin: 0 auto;
+    padding: 3.5rem 1.5rem;
+}
+
+.hero-banner {
+    text-align: center;
+    max-width: 760px;
+    margin: 0 auto 3.5rem auto;
+}
+
+.hero-badge {
+    display: inline-block;
+    background-color: #EEF2FF;
+    color: var(--primary-blue);
+    font-size: 0.82rem;
+    font-weight: 700;
+    padding: 0.35rem 0.9rem;
+    border-radius: 999px;
+    margin-bottom: 1rem;
+    letter-spacing: 0.3px;
+}
+
+.hero-banner h1 {
+    font-size: 2.75rem;
+    line-height: 1.18;
+    font-weight: 800;
+    margin-bottom: 1.2rem;
+    color: var(--text-dark);
+}
+
+.hero-banner h1 span {
+    color: var(--primary-blue);
+}
+
+.hero-banner p {
+    font-size: 1.12rem;
+    line-height: 1.65;
+    color: var(--text-muted);
+    margin-bottom: 2rem;
+}
+
+.hero-cta-group {
+    display: flex;
+    justify-content: center;
+    gap: 1rem;
+    flex-wrap: wrap;
+}
+
+.section-title {
+    text-align: center;
+    font-size: 1.5rem;
+    font-weight: 700;
+    margin-bottom: 0.5rem;
+}
+
+.section-subtitle {
+    text-align: center;
+    color: var(--text-muted);
+    font-size: 0.98rem;
+    margin-bottom: 2rem;
+}
+
+.info-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1.5rem;
+    margin-bottom: 3.5rem;
+}
+
+.info-card {
+    background-color: var(--bg-card);
+    border: 1px solid var(--border-subtle);
+    border-radius: 14px;
+    padding: 1.75rem 1.5rem;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.02);
+}
+
+.info-card .step-pill {
+    display: inline-block;
+    background-color: #EEF2FF;
+    color: var(--primary-blue);
+    font-weight: 700;
+    font-size: 0.82rem;
+    padding: 0.25rem 0.65rem;
+    border-radius: 6px;
+    margin-bottom: 0.9rem;
+}
+
+.info-card h3 {
+    font-size: 1.08rem;
+    margin-bottom: 0.55rem;
+    color: var(--text-dark);
+}
+
+.info-card p {
+    font-size: 0.92rem;
+    line-height: 1.55;
+    color: var(--text-muted);
+}
+
+.roles-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 1.5rem;
+}
+
+.role-box {
+    background-color: var(--bg-card);
+    border: 1px solid var(--border-subtle);
+    border-radius: 14px;
+    padding: 2rem;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+}
+
+.role-box h3 {
+    font-size: 1.2rem;
+    margin-bottom: 0.65rem;
+}
+
+.role-box ul {
+    margin: 0.75rem 0 1.5rem 1.2rem;
+    color: var(--text-muted);
+    font-size: 0.92rem;
+    line-height: 1.65;
+}
+
+/* =========================================
+   4. CARD CENTRATA PER LOGIN E REGISTRAZIONE
+      (pronta per MU_01 e MU_02)
+   ========================================= */
+.auth-wrapper {
+    flex: 1;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 2.5rem 1.5rem;
+}
+
+.auth-card {
+    background-color: var(--bg-card);
+    width: 100%;
+    max-width: 440px;
+    padding: 2.5rem 2rem;
+    border-radius: var(--radius-card);
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.05);
+    border: 1px solid var(--border-subtle);
+}
+
+.auth-card-header {
+    text-align: center;
+    margin-bottom: 1.75rem;
+}
+
+.auth-card-header .brand-title {
+    font-size: 1.75rem;
+    font-weight: 700;
+    color: var(--primary-blue);
+    margin-bottom: 0.5rem;
+}
+
+.auth-card-header p {
+    font-size: 1.05rem;
+    color: var(--text-dark);
+    font-weight: 500;
+}
+
+.divider {
+    display: flex;
+    align-items: center;
+    text-align: center;
+    color: var(--text-muted);
+    font-size: 0.85rem;
+    margin: 1.4rem 0;
+}
+
+.divider::before,
+.divider::after {
+    content: '';
+    flex: 1;
+    border-bottom: 1px solid var(--border-subtle);
+}
+
+.divider:not(:empty)::before {
+    margin-right: 0.75rem;
+}
+
+.divider:not(:empty)::after {
+    margin-left: 0.75rem;
+}
+
+/* =========================================
+   5. FOOTER
+   ========================================= */
+.footer {
+    text-align: center;
+    padding: 1.25rem;
+    font-size: 0.85rem;
+    color: var(--text-muted);
+    border-top: 1px solid var(--border-subtle);
+    background-color: var(--bg-card);
+}
+
+/* =========================================
+   6. RESPONSIVE
+   ========================================= */
+@media (max-width: 850px) {
+    .info-grid,
+    .roles-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .nav-actions {
+        margin-right: 0;
+    }
+}
