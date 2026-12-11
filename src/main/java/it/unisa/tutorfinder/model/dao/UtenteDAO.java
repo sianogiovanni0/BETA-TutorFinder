@@ -1,153 +1,217 @@
 package it.unisa.tutorfinder.model.dao;
 
+import it.unisa.tutorfinder.model.bean.Richiedente;
+import it.unisa.tutorfinder.model.bean.Tutor;
 import it.unisa.tutorfinder.model.bean.Utente;
 import it.unisa.tutorfinder.util.PasswordHasher;
 
-import java.sql.Connection;
-import java.sql.PreparedStatement;
-import java.sql.ResultSet;
-import java.sql.SQLException;
+import java.sql.*;
 
 public class UtenteDAO {
 
     /**
-     * Recupera un utente tramite ID.
+     * Verifica se un'email è già presente nella tabella Utente.
      */
-    public Utente doRetrieveByKey(int idUtente) throws SQLException {
-        String sql = "SELECT IDUtente, Nome, Cognome, Email, Password, DataDiNascita, Bio FROM Utente WHERE IDUtente = ?";
-        Connection con = null;
-        PreparedStatement ps = null;
-        ResultSet rs = null;
-
-        try {
-            con = ConnectionPool.getConnection();
-            ps = con.prepareStatement(sql);
-            ps.setInt(1, idUtente);
-            rs = ps.executeQuery();
-
-            if (rs.next()) {
-                return extractUtenteFromResultSet(rs);
-            }
-            return null;
-        } finally {
-            if (rs != null) rs.close();
-            if (ps != null) ps.close();
-            ConnectionPool.releaseConnection(con);
-        }
-    }
-
-    /**
-     * Recupera un utente tramite Email (utile per verificare se l'email è già registrata).
-     */
-    public Utente doRetrieveByEmail(String email) throws SQLException {
-        String sql = "SELECT IDUtente, Nome, Cognome, Email, Password, DataDiNascita, Bio FROM Utente WHERE Email = ?";
-        Connection con = null;
-        PreparedStatement ps = null;
-        ResultSet rs = null;
-
-        try {
-            con = ConnectionPool.getConnection();
-            ps = con.prepareStatement(sql);
+    public boolean emailEsistente(String email) throws SQLException {
+        String sql = "SELECT IDUtente FROM Utente WHERE Email = ?";
+        try (Connection con = ConnectionPool.getConnection();
+             PreparedStatement ps = con.prepareStatement(sql)) {
             ps.setString(1, email);
-            rs = ps.executeQuery();
-
-            if (rs.next()) {
-                return extractUtenteFromResultSet(rs);
+            try (ResultSet rs = ps.executeQuery()) {
+                return rs.next();
             }
-            return null;
-        } finally {
-            if (rs != null) rs.close();
-            if (ps != null) ps.close();
-            ConnectionPool.releaseConnection(con);
         }
     }
 
     /**
-     * Autentica un utente verificando email e password in chiaro rispetto all'hash salvato.
+     * Registra un Richiedente in transazione (Utente + Richiedente).
      */
-    public Utente doRetrieveByEmailAndPassword(String email, String plainPassword) throws SQLException {
-        Utente utente = doRetrieveByEmail(email);
-        if (utente != null && PasswordHasher.verify(plainPassword, utente.getPassword())) {
-            return utente;
+    public boolean registraRichiedente(Richiedente r) throws SQLException {
+        String sqlUtente = "INSERT INTO Utente (Nome, Cognome, Email, Password, DataDiNascita, Bio) VALUES (?, ?, ?, ?, ?, ?)";
+        String sqlRichiedente = "INSERT INTO Richiedente (IDUtente, AnnoIscrizione, CorsoDiLaurea) VALUES (?, ?, ?)";
+
+        Connection con = null;
+        try {
+            con = ConnectionPool.getConnection();
+            con.setAutoCommit(false);
+
+            int idGenerato = -1;
+            try (PreparedStatement psUtente = con.prepareStatement(sqlUtente, Statement.RETURN_GENERATED_KEYS)) {
+                psUtente.setString(1, r.getNome());
+                psUtente.setString(2, r.getCognome());
+                psUtente.setString(3, r.getEmail());
+                psUtente.setString(4, r.getPassword());
+                psUtente.setDate(5, r.getDataDiNascita());
+                if (r.getBio() != null && !r.getBio().trim().isEmpty()) {
+                    psUtente.setString(6, r.getBio().trim());
+                } else {
+                    psUtente.setNull(6, Types.VARCHAR);
+                }
+
+                if (psUtente.executeUpdate() == 0) {
+                    con.rollback();
+                    return false;
+                }
+
+                try (ResultSet keys = psUtente.getGeneratedKeys()) {
+                    if (keys.next()) {
+                        idGenerato = keys.getInt(1);
+                    } else {
+                        con.rollback();
+                        return false;
+                    }
+                }
+            }
+
+            try (PreparedStatement psRic = con.prepareStatement(sqlRichiedente)) {
+                psRic.setInt(1, idGenerato);
+                psRic.setInt(2, r.getAnnoIscrizione());
+                psRic.setString(3, r.getCorsoDiLaurea());
+
+                if (psRic.executeUpdate() == 0) {
+                    con.rollback();
+                    return false;
+                }
+            }
+
+            con.commit();
+            r.setIdUtente(idGenerato);
+            return true;
+
+        } catch (SQLException e) {
+            if (con != null) con.rollback();
+            throw e;
+        } finally {
+            if (con != null) {
+                con.setAutoCommit(true);
+                con.close();
+            }
+        }
+    }
+
+    /**
+     * Registra un Tutor in transazione (Utente + Tutor).
+     */
+    public boolean registraTutor(Tutor t) throws SQLException {
+        String sqlUtente = "INSERT INTO Utente (Nome, Cognome, Email, Password, DataDiNascita, Bio) VALUES (?, ?, ?, ?, ?, ?)";
+        String sqlTutor = "INSERT INTO Tutor (IDUtente, TariffaOraria, ModalitaSupportate) VALUES (?, ?, ?)";
+
+        Connection con = null;
+        try {
+            con = ConnectionPool.getConnection();
+            con.setAutoCommit(false);
+
+            int idGenerato = -1;
+            try (PreparedStatement psUtente = con.prepareStatement(sqlUtente, Statement.RETURN_GENERATED_KEYS)) {
+                psUtente.setString(1, t.getNome());
+                psUtente.setString(2, t.getCognome());
+                psUtente.setString(3, t.getEmail());
+                psUtente.setString(4, t.getPassword());
+                psUtente.setDate(5, t.getDataDiNascita());
+                if (t.getBio() != null && !t.getBio().trim().isEmpty()) {
+                    psUtente.setString(6, t.getBio().trim());
+                } else {
+                    psUtente.setNull(6, Types.VARCHAR);
+                }
+
+                if (psUtente.executeUpdate() == 0) {
+                    con.rollback();
+                    return false;
+                }
+
+                try (ResultSet keys = psUtente.getGeneratedKeys()) {
+                    if (keys.next()) {
+                        idGenerato = keys.getInt(1);
+                    } else {
+                        con.rollback();
+                        return false;
+                    }
+                }
+            }
+
+            try (PreparedStatement psTutor = con.prepareStatement(sqlTutor)) {
+                psTutor.setInt(1, idGenerato);
+                psTutor.setBigDecimal(2, t.getTariffaOraria());
+                psTutor.setString(3, t.getModalitaSupportate());
+
+                if (psTutor.executeUpdate() == 0) {
+                    con.rollback();
+                    return false;
+                }
+            }
+
+            con.commit();
+            t.setIdUtente(idGenerato);
+            return true;
+
+        } catch (SQLException e) {
+            if (con != null) con.rollback();
+            throw e;
+        } finally {
+            if (con != null) {
+                con.setAutoCommit(true);
+                con.close();
+            }
+        }
+    }
+
+    /**
+     * Autentica l'utente verificando la password con PasswordHasher.verify
+     * e restituisce l'istanza specifica (Richiedente o Tutor).
+     */
+    public Utente doLogin(String email, String plainPassword) throws SQLException {
+        String sql = "SELECT u.*, " +
+                "r.AnnoIscrizione, r.CorsoDiLaurea, " +
+                "t.TariffaOraria, t.ModalitaSupportate, t.MediaValutazione " +
+                "FROM Utente u " +
+                "LEFT JOIN Richiedente r ON u.IDUtente = r.IDUtente " +
+                "LEFT JOIN Tutor t ON u.IDUtente = t.IDUtente " +
+                "WHERE u.Email = ?";
+
+        try (Connection con = ConnectionPool.getConnection();
+             PreparedStatement ps = con.prepareStatement(sql)) {
+            ps.setString(1, email);
+
+            try (ResultSet rs = ps.executeQuery()) {
+                if (!rs.next()) {
+                    return null;
+                }
+
+                String storedHash = rs.getString("Password");
+                if (!PasswordHasher.verify(plainPassword, storedHash)) {
+                    return null;
+                }
+
+                if (rs.getString("CorsoDiLaurea") != null) {
+                    return new Richiedente(
+                            rs.getInt("IDUtente"),
+                            rs.getString("Nome"),
+                            rs.getString("Cognome"),
+                            rs.getString("Email"),
+                            storedHash,
+                            rs.getDate("DataDiNascita"),
+                            rs.getString("Bio"),
+                            rs.getInt("AnnoIscrizione"),
+                            rs.getString("CorsoDiLaurea")
+                    );
+                }
+
+                if (rs.getString("ModalitaSupportate") != null) {
+                    return new Tutor(
+                            rs.getInt("IDUtente"),
+                            rs.getString("Nome"),
+                            rs.getString("Cognome"),
+                            rs.getString("Email"),
+                            storedHash,
+                            rs.getDate("DataDiNascita"),
+                            rs.getString("Bio"),
+                            rs.getBigDecimal("TariffaOraria"),
+                            rs.getString("ModalitaSupportate"),
+                            rs.getBigDecimal("MediaValutazione")
+                    );
+                }
+            }
         }
         return null;
-    }
-
-    /**
-     * Aggiorna i dati anagrafici base di un utente (esclusa la password).
-     */
-    public boolean doUpdate(Utente utente) throws SQLException {
-        String sql = "UPDATE Utente SET Nome = ?, Cognome = ?, Email = ?, DataDiNascita = ?, Bio = ? WHERE IDUtente = ?";
-        Connection con = null;
-        PreparedStatement ps = null;
-
-        try {
-            con = ConnectionPool.getConnection();
-            ps = con.prepareStatement(sql);
-            ps.setString(1, utente.getNome());
-            ps.setString(2, utente.getCognome());
-            ps.setString(3, utente.getEmail());
-            ps.setDate(4, utente.getDataDiNascita());
-            ps.setString(5, utente.getBio());
-            ps.setInt(6, utente.getIdUtente());
-
-            return ps.executeUpdate() > 0;
-        } finally {
-            if (ps != null) ps.close();
-            ConnectionPool.releaseConnection(con);
-        }
-    }
-
-    /**
-     * Aggiorna esclusivamente la password di un utente (cifrandola in SHA-256).
-     */
-    public boolean doUpdatePassword(int idUtente, String newPlainPassword) throws SQLException {
-        String sql = "UPDATE Utente SET Password = ? WHERE IDUtente = ?";
-        Connection con = null;
-        PreparedStatement ps = null;
-
-        try {
-            con = ConnectionPool.getConnection();
-            ps = con.prepareStatement(sql);
-            ps.setString(1, PasswordHasher.hash(newPlainPassword));
-            ps.setInt(2, idUtente);
-
-            return ps.executeUpdate() > 0;
-        } finally {
-            if (ps != null) ps.close();
-            ConnectionPool.releaseConnection(con);
-        }
-    }
-
-    /**
-     * Elimina un utente (grazie a ON DELETE CASCADE elimina anche il record in Richiedente o Tutor).
-     */
-    public boolean doDelete(int idUtente) throws SQLException {
-        String sql = "DELETE FROM Utente WHERE IDUtente = ?";
-        Connection con = null;
-        PreparedStatement ps = null;
-
-        try {
-            con = ConnectionPool.getConnection();
-            ps = con.prepareStatement(sql);
-            ps.setInt(1, idUtente);
-
-            return ps.executeUpdate() > 0;
-        } finally {
-            if (ps != null) ps.close();
-            ConnectionPool.releaseConnection(con);
-        }
-    }
-
-    private Utente extractUtenteFromResultSet(ResultSet rs) throws SQLException {
-        Utente u = new Utente();
-        u.setIdUtente(rs.getInt("IDUtente"));
-        u.setNome(rs.getString("Nome"));
-        u.setCognome(rs.getString("Cognome"));
-        u.setEmail(rs.getString("Email"));
-        u.setPassword(rs.getString("Password"));
-        u.setDataDiNascita(rs.getDate("DataDiNascita"));
-        u.setBio(rs.getString("Bio"));
-        return u;
     }
 }

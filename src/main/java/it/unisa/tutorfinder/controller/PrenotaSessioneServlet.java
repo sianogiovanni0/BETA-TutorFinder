@@ -1,4 +1,4 @@
 package it.unisa.tutorfinder.controller;
 
-public class RicercaTutorServlet {
+public class PrenotaSessioneServlet {
 }

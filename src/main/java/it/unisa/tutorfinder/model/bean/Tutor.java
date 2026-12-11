@@ -2,6 +2,8 @@ package it.unisa.tutorfinder.model.bean;
 
 import java.math.BigDecimal;
 import java.sql.Date;
+import java.util.ArrayList;
+import java.util.List;
 
 public class Tutor extends Utente {
     private static final long serialVersionUID = 1L;
@@ -9,9 +11,11 @@ public class Tutor extends Utente {
     private BigDecimal tariffaOraria;
     private String modalitaSupportate; // 'Online', 'In Presenza', 'Entrambe'
     private BigDecimal mediaValutazione;
+    private List<String> materieInsegnate; // Lista di appoggio per mostrare i nomi delle materie nella UI
 
     public Tutor() {
         super();
+        this.materieInsegnate = new ArrayList<>();
     }
 
     public Tutor(int idUtente, String nome, String cognome, String email, String password, Date dataDiNascita, String bio,
@@ -20,6 +24,7 @@ public class Tutor extends Utente {
         this.tariffaOraria = tariffaOraria;
         this.modalitaSupportate = modalitaSupportate;
         this.mediaValutazione = mediaValutazione;
+        this.materieInsegnate = new ArrayList<>();
     }
 
     public BigDecimal getTariffaOraria() { return tariffaOraria; }
@@ -30,6 +35,9 @@ public class Tutor extends Utente {
 
     public BigDecimal getMediaValutazione() { return mediaValutazione; }
     public void setMediaValutazione(BigDecimal mediaValutazione) { this.mediaValutazione = mediaValutazione; }
+
+    public List<String> getMaterieInsegnate() { return materieInsegnate; }
+    public void setMaterieInsegnate(List<String> materieInsegnate) { this.materieInsegnate = materieInsegnate; }
 
     @Override
     public String toString() {

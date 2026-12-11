@@ -6,10 +6,10 @@
 <%-- Reindirizzamento automatico se l'utente è già autenticato in sessione --%>
 <c:if test="${not empty sessionScope.utente}">
     <c:choose>
-        <c:when test="${sessionScope.utente.ruolo == 'RICHIEDENTE'}">
-            <c:redirect url="/cercaTutor.jsp"/>
+        <c:when test="${sessionScope.ruolo == 'RICHIEDENTE'}">
+            <c:redirect url="/cercaTutorServlet.java"/>
         </c:when>
-        <c:when test="${sessionScope.utente.ruolo == 'TUTOR'}">
+        <c:when test="${sessionScope.ruolo == 'TUTOR'}">
             <c:redirect url="/dashboardTutor.jsp"/>
         </c:when>
     </c:choose>
@@ -31,11 +31,14 @@
         <a href="${pageContext.request.contextPath}/index.jsp" class="brand-logo">TutorFinder</a>
 
         <nav class="nav-actions">
+            <a href="${pageContext.request.contextPath}/registrazioneRichiedente.jsp" class="btn btn-primary nav-btn">
+                Registrazione Richiedente
+            </a>
+            <a href="${pageContext.request.contextPath}/registrazioneTutor.jsp" class="btn btn-primary nav-btn">
+                Registrazione Tutor
+            </a>
             <a href="${pageContext.request.contextPath}/login.jsp" class="btn btn-outline-primary nav-btn">
                 Accedi
-            </a>
-            <a href="${pageContext.request.contextPath}/registrazioneRichiedente.jsp" class="btn btn-primary nav-btn">
-                Registrati
             </a>
         </nav>
     </div>
@@ -60,11 +63,14 @@
             prenotare lezioni mirate su argomenti d'esame e condividere materiale di studio in modo semplice e trasparente.
         </p>
         <div class="hero-cta-group">
+                        <a href="${pageContext.request.contextPath}/registrazioneRichiedente.jsp" class="btn btn-outline-neutral" style="width: auto; padding: 0.85rem 1.8rem;">
+                Crea un account gratuito come Richiedente
+            </a>
+            <a href="${pageContext.request.contextPath}/registrazioneTutor.jsp" class="btn btn-outline-neutral" style="width: auto; padding: 0.85rem 1.8rem;">
+                Crea un account gratuito come Tutor
+            </a>
             <a href="${pageContext.request.contextPath}/login.jsp" class="btn btn-primary" style="width: auto; padding: 0.85rem 1.8rem;">
                 Accedi alla piattaforma
-            </a>
-            <a href="${pageContext.request.contextPath}/registrazioneRichiedente.jsp" class="btn btn-outline-neutral" style="width: auto; padding: 0.85rem 1.8rem;">
-                Crea un account gratuito
             </a>
         </div>
     </section>

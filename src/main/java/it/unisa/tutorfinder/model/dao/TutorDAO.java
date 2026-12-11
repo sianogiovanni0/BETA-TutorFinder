@@ -105,7 +105,9 @@ public class TutorDAO {
             rs = ps.executeQuery();
 
             if (rs.next()) {
-                return extractTutorFromResultSet(rs);
+                Tutor t = extractTutorFromResultSet(rs);
+                t.setMaterieInsegnate(recuperaNomiMaterie(con, t.getIdUtente()));
+                return t;
             }
             return null;
         } finally {
@@ -135,7 +137,9 @@ public class TutorDAO {
             rs = ps.executeQuery();
 
             while (rs.next()) {
-                lista.add(extractTutorFromResultSet(rs));
+                Tutor t = extractTutorFromResultSet(rs);
+                t.setMaterieInsegnate(recuperaNomiMaterie(con, t.getIdUtente()));
+                lista.add(t);
             }
             return lista;
         } finally {
@@ -197,7 +201,94 @@ public class TutorDAO {
 
             rs = ps.executeQuery();
             while (rs.next()) {
-                risultati.add(extractTutorFromResultSet(rs));
+                Tutor t = extractTutorFromResultSet(rs);
+                t.setMaterieInsegnate(recuperaNomiMaterie(con, t.getIdUtente()));
+                risultati.add(t);
+            }
+            return risultati;
+        } finally {
+            if (rs != null) rs.close();
+            if (ps != null) ps.close();
+            ConnectionPool.releaseConnection(con);
+        }
+    }
+
+    /**
+     * Ricerca estesa per CercaTutorServlet: include filtro di default sul Corso di Laurea
+     * del richiedente, ricerca testuale (keyword) e ordinamento.
+     */
+    public List<Tutor> cercaTutor(String corsoDiLaureaDefault,
+                                  Integer idMateria,
+                                  String keyword,
+                                  String modalita,
+                                  BigDecimal tariffaMax,
+                                  String ordinamento) throws SQLException {
+        StringBuilder sql = new StringBuilder(
+                "SELECT DISTINCT u.IDUtente, u.Nome, u.Cognome, u.Email, u.Password, u.DataDiNascita, u.Bio, " +
+                        "t.TariffaOraria, t.ModalitaSupportate, t.MediaValutazione " +
+                        "FROM Utente u JOIN Tutor t ON u.IDUtente = t.IDUtente " +
+                        "LEFT JOIN Insegnare i ON t.IDUtente = i.IDTutor " +
+                        "LEFT JOIN Materia m ON i.IDMateria = m.IDMateria " +
+                        "WHERE 1=1 "
+        );
+
+        List<Object> params = new ArrayList<>();
+
+        if (corsoDiLaureaDefault != null && !corsoDiLaureaDefault.trim().isEmpty()) {
+            sql.append("AND LOWER(m.CorsoDiLaurea) LIKE ? ");
+            params.add("%" + corsoDiLaureaDefault.trim().toLowerCase() + "%");
+        }
+
+        if (idMateria != null && idMateria > 0) {
+            sql.append("AND m.IDMateria = ? ");
+            params.add(idMateria);
+        }
+
+        if (keyword != null && !keyword.trim().isEmpty()) {
+            sql.append("AND (LOWER(u.Nome) LIKE ? OR LOWER(u.Cognome) LIKE ? OR LOWER(m.NomeMateria) LIKE ? OR LOWER(u.Bio) LIKE ?) ");
+            String kw = "%" + keyword.trim().toLowerCase() + "%";
+            params.add(kw);
+            params.add(kw);
+            params.add(kw);
+            params.add(kw);
+        }
+
+        if (modalita != null && !modalita.trim().isEmpty() && !modalita.equalsIgnoreCase("Tutte")) {
+            sql.append("AND (t.ModalitaSupportate = ? OR t.ModalitaSupportate = 'Entrambe') ");
+            params.add(modalita);
+        }
+
+        if (tariffaMax != null && tariffaMax.compareTo(BigDecimal.ZERO) > 0) {
+            sql.append("AND t.TariffaOraria <= ? ");
+            params.add(tariffaMax);
+        }
+
+        if ("tariffa_asc".equals(ordinamento)) {
+            sql.append("ORDER BY t.TariffaOraria ASC");
+        } else if ("tariffa_desc".equals(ordinamento)) {
+            sql.append("ORDER BY t.TariffaOraria DESC");
+        } else {
+            sql.append("ORDER BY t.MediaValutazione DESC, u.Cognome ASC");
+        }
+
+        List<Tutor> risultati = new ArrayList<>();
+        Connection con = null;
+        PreparedStatement ps = null;
+        ResultSet rs = null;
+
+        try {
+            con = ConnectionPool.getConnection();
+            ps = con.prepareStatement(sql.toString());
+
+            for (int i = 0; i < params.size(); i++) {
+                ps.setObject(i + 1, params.get(i));
+            }
+
+            rs = ps.executeQuery();
+            while (rs.next()) {
+                Tutor t = extractTutorFromResultSet(rs);
+                t.setMaterieInsegnate(recuperaNomiMaterie(con, t.getIdUtente()));
+                risultati.add(t);
             }
             return risultati;
         } finally {
@@ -250,6 +341,25 @@ public class TutorDAO {
             if (ps != null) ps.close();
             ConnectionPool.releaseConnection(con);
         }
+    }
+
+    /**
+     * Helper privato che riusa la stessa connessione aperta per caricare le materie del tutor.
+     */
+    private List<String> recuperaNomiMaterie(Connection con, int idTutor) throws SQLException {
+        String sql = "SELECT m.NomeMateria FROM Materia m " +
+                "JOIN Insegnare i ON m.IDMateria = i.IDMateria " +
+                "WHERE i.IDTutor = ? ORDER BY m.NomeMateria ASC";
+        List<String> materie = new ArrayList<>();
+        try (PreparedStatement ps = con.prepareStatement(sql)) {
+            ps.setInt(1, idTutor);
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    materie.add(rs.getString("NomeMateria"));
+                }
+            }
+        }
+        return materie;
     }
 
     private Tutor extractTutorFromResultSet(ResultSet rs) throws SQLException {

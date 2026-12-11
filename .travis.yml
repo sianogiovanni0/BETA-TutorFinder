@@ -1,0 +1,19 @@
+language: java
+
+jdk:
+  - openjdk21
+
+# Velocizza le build successive salvando le dipendenze scaricate da Maven
+cache:
+  directories:
+    - $HOME/.m2
+
+# Esegue la pulizia, compila il codice, lancia i test JUnit/Mockito e genera il report JaCoCo
+script:
+  - mvn clean test
+
+# Riduce il rumore delle notifiche email
+notifications:
+  email:
+    on_success: never
+    on_failure: always
