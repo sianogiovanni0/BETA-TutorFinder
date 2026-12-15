@@ -374,4 +374,62 @@ public class UtenteDAO {
             }
         }
     }
+    /**
+     * Servizio: AggiornaProfiloUtente (caso Tutor)
+     * Aggiorna in transazione i dati anagrafici in Utente e i dati professionali in Tutor.
+     */
+    public boolean aggiornaProfiloTutor(Tutor t) throws SQLException {
+        String sqlUtente = "UPDATE Utente SET Nome = ?, Cognome = ?, Email = ?, DataDiNascita = ?, Bio = ?, Password = ? WHERE IDUtente = ?";
+        String sqlTutor = "UPDATE Tutor SET TariffaOraria = ?, ModalitaSupportate = ? WHERE IDUtente = ?";
+
+        Connection con = null;
+        PreparedStatement psUtente = null;
+        PreparedStatement psTutor = null;
+
+        try {
+            con = ConnectionPool.getConnection();
+            con.setAutoCommit(false);
+
+            psUtente = con.prepareStatement(sqlUtente);
+            psUtente.setString(1, t.getNome());
+            psUtente.setString(2, t.getCognome());
+            psUtente.setString(3, t.getEmail());
+            psUtente.setDate(4, t.getDataDiNascita());
+            if (t.getBio() != null && !t.getBio().trim().isEmpty()) {
+                psUtente.setString(5, t.getBio().trim());
+            } else {
+                psUtente.setNull(5, Types.VARCHAR);
+            }
+            psUtente.setString(6, t.getPassword());
+            psUtente.setInt(7, t.getIdUtente());
+
+            if (psUtente.executeUpdate() == 0) {
+                con.rollback();
+                return false;
+            }
+
+            psTutor = con.prepareStatement(sqlTutor);
+            psTutor.setBigDecimal(1, t.getTariffaOraria());
+            psTutor.setString(2, t.getModalitaSupportate());
+            psTutor.setInt(3, t.getIdUtente());
+
+            if (psTutor.executeUpdate() == 0) {
+                con.rollback();
+                return false;
+            }
+
+            con.commit();
+            return true;
+        } catch (SQLException e) {
+            if (con != null) con.rollback();
+            throw e;
+        } finally {
+            if (psTutor != null) psTutor.close();
+            if (psUtente != null) psUtente.close();
+            if (con != null) {
+                con.setAutoCommit(true);
+                ConnectionPool.releaseConnection(con);
+            }
+        }
+    }
 }

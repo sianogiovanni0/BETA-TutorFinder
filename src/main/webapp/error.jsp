@@ -7,15 +7,14 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Errore - TutorFinder</title>
-  <link rel="stylesheet" href="${pageContext.request.contextPath}/css/style.css">
+  <link rel="stylesheet" href="${pageContext.request.contextPath}/css/style.css?v=2">
 </head>
 <body>
 
 <main class="auth-wrapper">
   <section class="auth-card" style="max-width: 480px; text-align: center;">
-    <a href="${pageContext.request.contextPath}/index.jsp" class="brand-logo"
-       style="font-size: 1.75rem; display: block; margin-bottom: 1.25rem;">
-      TutorFinder
+    <a href="${pageContext.request.contextPath}/CercaTutorServlet" class="brand-logo" style="display: flex; align-items: center;">
+      <img src="${pageContext.request.contextPath}/images/Logo_TutorFinder.jpeg" alt="TutorFinder" style="height: 100px; width: auto; object-fit: contain;">
     </a>
 
     <div style="display: inline-block; background-color: #FEF2F2; color: #B91C1C; font-weight: 700;
@@ -40,10 +39,23 @@
         </c:otherwise>
       </c:choose>
     </p>
-
-    <a href="${pageContext.request.contextPath}/index.jsp" class="btn btn-primary">
-      Torna alla Home
-    </a>
+    <c:choose>
+      <c:when test="${sessionScope.ruolo == 'TUTOR'}">
+        <a href="${pageContext.request.contextPath}/DashboardTutorServlet" class="btn btn-primary">
+          Torna alla Dashboard
+        </a>
+      </c:when>
+      <c:when test="${sessionScope.ruolo == 'RICHIEDENTE'}">
+        <a href="${pageContext.request.contextPath}/CercaTutorServlet" class="btn btn-primary">
+          Torna alla Home
+        </a>
+      </c:when>
+      <c:otherwise>
+        <a href="${pageContext.request.contextPath}/index.jsp" class="btn btn-primary">
+          Torna alla Home
+        </a>
+      </c:otherwise>
+    </c:choose>
   </section>
 </main>
 
