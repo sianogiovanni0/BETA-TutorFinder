@@ -232,4 +232,146 @@ public class UtenteDAO {
         }
         return null;
     }
+    /**
+     * Servizio: SelezionaProfiloUtente
+     * Recupera il profilo completo (Richiedente o Tutor) dato il suo IDUtente.
+     */
+    public Utente selezionaProfiloUtente(int idUtente) throws SQLException {
+        String sql = "SELECT u.*, " +
+                "r.AnnoIscrizione, r.CorsoDiLaurea, " +
+                "t.TariffaOraria, t.ModalitaSupportate, t.MediaValutazione " +
+                "FROM Utente u " +
+                "LEFT JOIN Richiedente r ON u.IDUtente = r.IDUtente " +
+                "LEFT JOIN Tutor t ON u.IDUtente = t.IDUtente " +
+                "WHERE u.IDUtente = ?";
+
+        Connection con = null;
+        PreparedStatement ps = null;
+        ResultSet rs = null;
+        try {
+            con = ConnectionPool.getConnection();
+            ps = con.prepareStatement(sql);
+            ps.setInt(1, idUtente);
+            rs = ps.executeQuery();
+
+            if (!rs.next()) {
+                return null;
+            }
+
+            if (rs.getString("CorsoDiLaurea") != null) {
+                return new Richiedente(
+                        rs.getInt("IDUtente"),
+                        rs.getString("Nome"),
+                        rs.getString("Cognome"),
+                        rs.getString("Email"),
+                        rs.getString("Password"),
+                        rs.getDate("DataDiNascita"),
+                        rs.getString("Bio"),
+                        rs.getInt("AnnoIscrizione"),
+                        rs.getString("CorsoDiLaurea")
+                );
+            }
+
+            if (rs.getString("ModalitaSupportate") != null) {
+                return new Tutor(
+                        rs.getInt("IDUtente"),
+                        rs.getString("Nome"),
+                        rs.getString("Cognome"),
+                        rs.getString("Email"),
+                        rs.getString("Password"),
+                        rs.getDate("DataDiNascita"),
+                        rs.getString("Bio"),
+                        rs.getBigDecimal("TariffaOraria"),
+                        rs.getString("ModalitaSupportate"),
+                        rs.getBigDecimal("MediaValutazione")
+                );
+            }
+            return null;
+        } finally {
+            if (rs != null) rs.close();
+            if (ps != null) ps.close();
+            ConnectionPool.releaseConnection(con);
+        }
+    }
+
+    /**
+     * Verifica se l'email appartiene già a un ALTRO utente (utile in fase di modifica profilo).
+     */
+    public boolean emailEsistenteAltroUtente(String email, int idUtenteEscluso) throws SQLException {
+        String sql = "SELECT IDUtente FROM Utente WHERE Email = ? AND IDUtente <> ?";
+        Connection con = null;
+        PreparedStatement ps = null;
+        ResultSet rs = null;
+        try {
+            con = ConnectionPool.getConnection();
+            ps = con.prepareStatement(sql);
+            ps.setString(1, email);
+            ps.setInt(2, idUtenteEscluso);
+            rs = ps.executeQuery();
+            return rs.next();
+        } finally {
+            if (rs != null) rs.close();
+            if (ps != null) ps.close();
+            ConnectionPool.releaseConnection(con);
+        }
+    }
+
+    /**
+     * Servizio: AggiornaProfiloUtente (caso Richiedente)
+     * Aggiorna in transazione i campi di Utente e Richiedente.
+     */
+    public boolean aggiornaProfiloRichiedente(Richiedente r) throws SQLException {
+        String sqlUtente = "UPDATE Utente SET Nome = ?, Cognome = ?, Email = ?, DataDiNascita = ?, Bio = ?, Password = ? WHERE IDUtente = ?";
+        String sqlRic = "UPDATE Richiedente SET AnnoIscrizione = ?, CorsoDiLaurea = ? WHERE IDUtente = ?";
+
+        Connection con = null;
+        PreparedStatement psUtente = null;
+        PreparedStatement psRic = null;
+
+        try {
+            con = ConnectionPool.getConnection();
+            con.setAutoCommit(false);
+
+            psUtente = con.prepareStatement(sqlUtente);
+            psUtente.setString(1, r.getNome());
+            psUtente.setString(2, r.getCognome());
+            psUtente.setString(3, r.getEmail());
+            psUtente.setDate(4, r.getDataDiNascita());
+            if (r.getBio() != null && !r.getBio().trim().isEmpty()) {
+                psUtente.setString(5, r.getBio().trim());
+            } else {
+                psUtente.setNull(5, Types.VARCHAR);
+            }
+            psUtente.setString(6, r.getPassword());
+            psUtente.setInt(7, r.getIdUtente());
+
+            if (psUtente.executeUpdate() == 0) {
+                con.rollback();
+                return false;
+            }
+
+            psRic = con.prepareStatement(sqlRic);
+            psRic.setInt(1, r.getAnnoIscrizione());
+            psRic.setString(2, r.getCorsoDiLaurea());
+            psRic.setInt(3, r.getIdUtente());
+
+            if (psRic.executeUpdate() == 0) {
+                con.rollback();
+                return false;
+            }
+
+            con.commit();
+            return true;
+        } catch (SQLException e) {
+            if (con != null) con.rollback();
+            throw e;
+        } finally {
+            if (psRic != null) psRic.close();
+            if (psUtente != null) psUtente.close();
+            if (con != null) {
+                con.setAutoCommit(true);
+                ConnectionPool.releaseConnection(con);
+            }
+        }
+    }
 }

@@ -39,20 +39,6 @@ public class RegistrazioneServlet extends HttpServlet {
         String confermaPassword = request.getParameter("confermaPassword");
 
         // --- INIZIO BLOCCO VALIDATION MANAGEMENT ---
-        if (!ValidationUtil.isValidNome(nome) || !ValidationUtil.isValidNome(cognome)) {
-            tornaConErrore(request, response, paginaOrigine, "Inserisci un nome e un cognome validi (2-50 caratteri alfabetici).");
-            return;
-        }
-
-        if (!ValidationUtil.isValidEmail(email)) {
-            tornaConErrore(request, response, paginaOrigine, "Inserisci un indirizzo e-mail valido.");
-            return;
-        }
-
-        if (ValidationUtil.isBlank(dataNascitaStr)) {
-            tornaConErrore(request, response, paginaOrigine, "La data di nascita è obbligatoria.");
-            return;
-        }
 
         Date dataDiNascita;
         try {
@@ -61,19 +47,9 @@ public class RegistrazioneServlet extends HttpServlet {
             tornaConErrore(request, response, paginaOrigine, "Formato data di nascita non valido.");
             return;
         }
-
-        if (!ValidationUtil.isValidDataNascita(dataDiNascita)) {
-            tornaConErrore(request, response, paginaOrigine, "Devi avere almeno 16 anni per registrarti.");
-            return;
-        }
-
-        if (!ValidationUtil.isValidPassword(password)) {
-            tornaConErrore(request, response, paginaOrigine, "La password deve contenere tra 6 e 64 caratteri.");
-            return;
-        }
-
-        if (!ValidationUtil.passwordsMatch(password, confermaPassword)) {
-            tornaConErrore(request, response, paginaOrigine, "Le password inserite non coincidono.");
+        String erroreUtente = ValidationUtil.validaDatiUtente(nome, cognome, email, dataDiNascita, password, confermaPassword);
+        if (erroreUtente != null) {
+            tornaConErrore(request, response, paginaOrigine, erroreUtente);
             return;
         }
         // --- FINE CONTROLLI BASE ---
