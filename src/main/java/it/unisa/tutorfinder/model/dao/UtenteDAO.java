@@ -8,6 +8,24 @@ import it.unisa.tutorfinder.util.PasswordHasher;
 import java.sql.*;
 
 public class UtenteDAO {
+    /**
+     * Aggiorna la password cifrata di un utente identificato tramite E-mail.
+     */
+    public boolean aggiornaPasswordByEmail(String email, String nuovaPasswordHash) throws SQLException {
+        String sql = "UPDATE Utente SET Password = ? WHERE Email = ?";
+        Connection con = null;
+        PreparedStatement ps = null;
+        try {
+            con = ConnectionPool.getConnection();
+            ps = con.prepareStatement(sql);
+            ps.setString(1, nuovaPasswordHash);
+            ps.setString(2, email);
+            return ps.executeUpdate() > 0;
+        } finally {
+            if (ps != null) ps.close();
+            ConnectionPool.releaseConnection(con);
+        }
+    }
 
     /**
      * Verifica se un'email è già presente nella tabella Utente.

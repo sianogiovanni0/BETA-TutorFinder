@@ -7,7 +7,7 @@
 <c:if test="${not empty sessionScope.utente}">
     <c:choose>
         <c:when test="${sessionScope.ruolo == 'RICHIEDENTE'}">
-            <c:redirect url="/cercaTutorServlet.java"/>
+            <c:redirect url="/cercaTutorServlet"/>
         </c:when>
         <c:when test="${sessionScope.ruolo == 'TUTOR'}">
             <c:redirect url="/dashboardTutor.jsp"/>

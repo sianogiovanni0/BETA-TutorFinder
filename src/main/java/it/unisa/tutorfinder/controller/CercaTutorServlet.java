@@ -6,6 +6,7 @@ import it.unisa.tutorfinder.model.bean.Tutor;
 import it.unisa.tutorfinder.model.bean.Utente;
 import it.unisa.tutorfinder.model.dao.MateriaDAO;
 import it.unisa.tutorfinder.model.dao.TutorDAO;
+import it.unisa.tutorfinder.util.ValidationUtil;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.HttpServlet;
@@ -28,12 +29,10 @@ public class CercaTutorServlet extends HttpServlet {
         HttpSession session = request.getSession(false);
         Utente utente = (session != null) ? (Utente) session.getAttribute("utente") : null;
 
-        if (!(utente instanceof Richiedente)) {
+        if (!(utente instanceof Richiedente richiedente)) {
             response.sendRedirect(request.getContextPath() + "/login.jsp");
             return;
         }
-
-        Richiedente richiedente = (Richiedente) utente;
 
         String idMateriaStr = request.getParameter("idMateria");
         String keyword = request.getParameter("keyword");
@@ -42,25 +41,40 @@ public class CercaTutorServlet extends HttpServlet {
         String ordinamento = request.getParameter("ordinamento");
         String mostraTutti = request.getParameter("mostraTutti");
 
+        // Validazione e parsing ID Materia
         Integer idMateria = null;
-        if (idMateriaStr != null && !idMateriaStr.isEmpty()) {
+        if (!ValidationUtil.isBlank(idMateriaStr)) {
             try {
-                idMateria = Integer.parseInt(idMateriaStr);
+                int parsedId = Integer.parseInt(idMateriaStr);
+                if (parsedId > 0) {
+                    idMateria = parsedId;
+                }
             } catch (NumberFormatException ignored) {}
         }
 
+        // Validazione e parsing Tariffa Massima tramite ValidationUtil
         BigDecimal tariffaMax = null;
-        if (tariffaMaxStr != null && !tariffaMaxStr.isEmpty()) {
+        if (!ValidationUtil.isBlank(tariffaMaxStr)) {
             try {
-                tariffaMax = new BigDecimal(tariffaMaxStr);
+                BigDecimal parsedTariffa = new BigDecimal(tariffaMaxStr);
+                if (ValidationUtil.isValidTariffa(parsedTariffa)) {
+                    tariffaMax = parsedTariffa;
+                }
             } catch (NumberFormatException ignored) {}
+        }
+
+        // Validazione Modalità (ammesse solo 'Online' o 'In Presenza' nei filtri)
+        if (!ValidationUtil.isBlank(modalita)
+                && !"Online".equalsIgnoreCase(modalita)
+                && !"In Presenza".equalsIgnoreCase(modalita)) {
+            modalita = null;
         }
 
         // Verifica se l'utente ha applicato almeno un filtro manuale
-        boolean filtriAttivi = (idMateria != null && idMateria > 0)
-                || (keyword != null && !keyword.trim().isEmpty())
-                || (modalita != null && !modalita.trim().isEmpty())
-                || (tariffaMax != null && tariffaMax.compareTo(BigDecimal.ZERO) > 0)
+        boolean filtriAttivi = (idMateria != null)
+                || !ValidationUtil.isBlank(keyword)
+                || !ValidationUtil.isBlank(modalita)
+                || (tariffaMax != null)
                 || "true".equalsIgnoreCase(mostraTutti);
 
         // Se non ci sono filtri manuali, filtra di default per il Corso di Laurea del richiedente

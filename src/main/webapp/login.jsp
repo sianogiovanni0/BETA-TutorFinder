@@ -27,6 +27,10 @@
         <c:if test="${param.msg == 'registrato'}">
             <div class="alert alert-success">Registrazione completata! Ora puoi accedere.</div>
         </c:if>
+        <%-- Messaggi di aggiornamento password con successo --%>
+        <c:if test="${param.msg == 'password_aggiornata'}">
+            <div class="alert alert-success">Password aggiornata con successo! Accedi con la nuova password.</div>
+        </c:if>
 
         <form action="${pageContext.request.contextPath}/LoginServlet" method="POST">
             <div class="form-group">
@@ -36,11 +40,16 @@
             </div>
 
             <div class="form-group">
-                <label for="password">Password</label>
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.4rem;">
+                    <label for="password" style="margin-bottom: 0;">Password</label>
+                    <a href="${pageContext.request.contextPath}/recuperaPassword.jsp"
+                       style="font-size: 0.82rem; color: var(--primary-blue); text-decoration: none; font-weight: 500;">
+                        Password dimenticata?
+                    </a>
+                </div>
                 <input type="password" id="password" name="password" class="form-control"
                        placeholder="Inserisci password" required>
             </div>
-
             <button type="submit" class="btn btn-primary" style="margin-top: 0.5rem;">Accedi</button>
         </form>
 

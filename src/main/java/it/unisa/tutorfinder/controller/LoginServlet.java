@@ -6,6 +6,7 @@ import it.unisa.tutorfinder.model.bean.Utente;
 import it.unisa.tutorfinder.model.dao.UtenteDAO;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.annotation.WebServlet;
+import it.unisa.tutorfinder.util.ValidationUtil; // <-- IMPORTA ValidationUtil
 import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
@@ -26,8 +27,8 @@ public class LoginServlet extends HttpServlet {
         String email = request.getParameter("email");
         String password = request.getParameter("password");
 
-        if (email == null || email.trim().isEmpty() || password == null || password.isEmpty()) {
-            request.setAttribute("errore", "Inserisci e-mail e password.");
+        if (!ValidationUtil.isValidEmail(email) || ValidationUtil.isBlank(password)) {
+            request.setAttribute("errore", "Inserisci un'e-mail valida e la password.");
             request.getRequestDispatcher("/login.jsp").forward(request, response);
             return;
         }

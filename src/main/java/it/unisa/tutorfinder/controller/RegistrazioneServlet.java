@@ -4,6 +4,7 @@ import it.unisa.tutorfinder.model.bean.Richiedente;
 import it.unisa.tutorfinder.model.bean.Tutor;
 import it.unisa.tutorfinder.model.dao.UtenteDAO;
 import it.unisa.tutorfinder.util.PasswordHasher;
+import it.unisa.tutorfinder.util.ValidationUtil; // <-- IMPORTA ValidationUtil
 import jakarta.servlet.ServletException;
 import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.HttpServlet;
@@ -37,21 +38,45 @@ public class RegistrazioneServlet extends HttpServlet {
         String password = request.getParameter("password");
         String confermaPassword = request.getParameter("confermaPassword");
 
-        if (isBlank(nome) || isBlank(cognome) || isBlank(dataNascitaStr)
-                || isBlank(email) || isBlank(password) || isBlank(confermaPassword)) {
-            tornaConErrore(request, response, paginaOrigine, "Compila tutti i campi obbligatori.");
+        // --- INIZIO BLOCCO VALIDATION MANAGEMENT ---
+        if (!ValidationUtil.isValidNome(nome) || !ValidationUtil.isValidNome(cognome)) {
+            tornaConErrore(request, response, paginaOrigine, "Inserisci un nome e un cognome validi (2-50 caratteri alfabetici).");
             return;
         }
 
-        if (!password.equals(confermaPassword)) {
+        if (!ValidationUtil.isValidEmail(email)) {
+            tornaConErrore(request, response, paginaOrigine, "Inserisci un indirizzo e-mail valido.");
+            return;
+        }
+
+        if (ValidationUtil.isBlank(dataNascitaStr)) {
+            tornaConErrore(request, response, paginaOrigine, "La data di nascita è obbligatoria.");
+            return;
+        }
+
+        Date dataDiNascita;
+        try {
+            dataDiNascita = Date.valueOf(dataNascitaStr);
+        } catch (IllegalArgumentException e) {
+            tornaConErrore(request, response, paginaOrigine, "Formato data di nascita non valido.");
+            return;
+        }
+
+        if (!ValidationUtil.isValidDataNascita(dataDiNascita)) {
+            tornaConErrore(request, response, paginaOrigine, "Devi avere almeno 16 anni per registrarti.");
+            return;
+        }
+
+        if (!ValidationUtil.isValidPassword(password)) {
+            tornaConErrore(request, response, paginaOrigine, "La password deve contenere tra 6 e 64 caratteri.");
+            return;
+        }
+
+        if (!ValidationUtil.passwordsMatch(password, confermaPassword)) {
             tornaConErrore(request, response, paginaOrigine, "Le password inserite non coincidono.");
             return;
         }
-
-        if (password.length() < 6) {
-            tornaConErrore(request, response, paginaOrigine, "La password deve contenere almeno 6 caratteri.");
-            return;
-        }
+        // --- FINE CONTROLLI BASE ---
 
         UtenteDAO utenteDAO = new UtenteDAO();
 
@@ -61,7 +86,6 @@ public class RegistrazioneServlet extends HttpServlet {
                 return;
             }
 
-            Date dataDiNascita = Date.valueOf(dataNascitaStr);
             String passwordHash = PasswordHasher.hash(password);
             boolean registrato = false;
 
@@ -69,8 +93,16 @@ public class RegistrazioneServlet extends HttpServlet {
                 String corsoDiLaurea = request.getParameter("corsoDiLaurea");
                 String annoStr = request.getParameter("annoIscrizione");
 
-                if (isBlank(corsoDiLaurea) || isBlank(annoStr)) {
+                if (ValidationUtil.isBlank(corsoDiLaurea) || ValidationUtil.isBlank(annoStr)) {
                     tornaConErrore(request, response, paginaOrigine, "Inserisci Corso di Laurea e Anno di iscrizione.");
+                    return;
+                }
+
+                int annoIscrizione;
+                try {
+                    annoIscrizione = Integer.parseInt(annoStr);
+                } catch (NumberFormatException e) {
+                    tornaConErrore(request, response, paginaOrigine, "Anno di iscrizione non valido.");
                     return;
                 }
 
@@ -82,7 +114,7 @@ public class RegistrazioneServlet extends HttpServlet {
                 r.setDataDiNascita(dataDiNascita);
                 r.setBio(bio);
                 r.setCorsoDiLaurea(corsoDiLaurea.trim());
-                r.setAnnoIscrizione(Integer.parseInt(annoStr));
+                r.setAnnoIscrizione(annoIscrizione);
 
                 registrato = utenteDAO.registraRichiedente(r);
 
@@ -90,14 +122,27 @@ public class RegistrazioneServlet extends HttpServlet {
                 String tariffaStr = request.getParameter("tariffaOraria");
                 String modalita = request.getParameter("modalitaSupportate");
 
-                if (isBlank(tariffaStr) || isBlank(modalita)) {
-                    tornaConErrore(request, response, paginaOrigine, "Inserisci Tariffa Oraria e Modalità supportate.");
+                if (ValidationUtil.isBlank(tariffaStr)) {
+                    tornaConErrore(request, response, paginaOrigine, "Inserisci la tariffa oraria.");
                     return;
                 }
 
-                BigDecimal tariffa = new BigDecimal(tariffaStr);
-                if (tariffa.compareTo(BigDecimal.ZERO) <= 0) {
-                    tornaConErrore(request, response, paginaOrigine, "La tariffa oraria deve essere maggiore di zero.");
+                BigDecimal tariffa;
+                try {
+                    tariffa = new BigDecimal(tariffaStr);
+                } catch (NumberFormatException e) {
+                    tornaConErrore(request, response, paginaOrigine, "Formato tariffa oraria non valido.");
+                    return;
+                }
+
+                // Controlli specifici Tutor tramite ValidationUtil
+                if (!ValidationUtil.isValidTariffa(tariffa)) {
+                    tornaConErrore(request, response, paginaOrigine, "La tariffa oraria deve essere compresa tra 0.01 e 9999.99 €.");
+                    return;
+                }
+
+                if (!ValidationUtil.isValidModalita(modalita)) {
+                    tornaConErrore(request, response, paginaOrigine, "Seleziona una modalità supportata valida.");
                     return;
                 }
 
@@ -120,8 +165,6 @@ public class RegistrazioneServlet extends HttpServlet {
                 tornaConErrore(request, response, paginaOrigine, "Errore durante il salvataggio dei dati. Riprova.");
             }
 
-        } catch (IllegalArgumentException e) {
-            tornaConErrore(request, response, paginaOrigine, "Formato data o numero non valido.");
         } catch (SQLException e) {
             e.printStackTrace();
             tornaConErrore(request, response, paginaOrigine, "Errore di connessione al database.");
@@ -132,9 +175,5 @@ public class RegistrazioneServlet extends HttpServlet {
             throws ServletException, IOException {
         req.setAttribute("errore", msg);
         req.getRequestDispatcher(jsp).forward(req, resp);
-    }
-
-    private boolean isBlank(String s) {
-        return s == null || s.trim().isEmpty();
     }
 }
