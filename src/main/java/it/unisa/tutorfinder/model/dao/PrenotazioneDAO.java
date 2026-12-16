@@ -208,11 +208,14 @@ public class PrenotazioneDAO {
         String sql = "SELECT p.IDPrenotazione, p.DataPrenotazione, p.ModalitaScelta, p.Tariffa, p.Stato, " +
                 "s.IDSlot, s.Data AS DataLezione, s.OraInizio, s.OraFine, " +
                 "m.NomeMateria, " +
-                "u.IDUtente AS IDRichiedente, u.Nome AS NomeRichiedente, u.Cognome AS CognomeRichiedente, u.Email AS EmailRichiedente " +
+                "u.IDUtente AS IDRichiedente, u.Nome AS NomeRichiedente, u.Cognome AS CognomeRichiedente, " +
+                "u.Email AS EmailRichiedente, u.DataDiNascita AS DataDiNascitaRichiedente, u.Bio AS BioRichiedente, " +
+                "r.CorsoDiLaurea AS CorsoDiLaureaRichiedente, r.AnnoIscrizione AS AnnoIscrizioneRichiedente " +
                 "FROM Prenotazione p " +
                 "JOIN Slot_Disponibilita s ON p.IDSlot = s.IDSlot " +
                 "JOIN Materia m ON p.IDMateria = m.IDMateria " +
                 "JOIN Utente u ON p.IDRichiedente = u.IDUtente " +
+                "JOIN Richiedente r ON u.IDUtente = r.IDUtente " +
                 "WHERE s.IDTutor = ? " +
                 "ORDER BY CASE p.Stato " +
                 "WHEN 'In Attesa' THEN 1 " +
@@ -249,6 +252,10 @@ public class PrenotazioneDAO {
                         row.put("nomeRichiedente", rs.getString("NomeRichiedente"));
                         row.put("cognomeRichiedente", rs.getString("CognomeRichiedente"));
                         row.put("emailRichiedente", rs.getString("EmailRichiedente"));
+                        row.put("dataDiNascitaRichiedente", rs.getDate("DataDiNascitaRichiedente"));
+                        row.put("bioRichiedente", rs.getString("BioRichiedente"));
+                        row.put("corsoDiLaureaRichiedente", rs.getString("CorsoDiLaureaRichiedente"));
+                        row.put("annoIscrizioneRichiedente", rs.getInt("AnnoIscrizioneRichiedente"));
                         lista.add(row);
                     }
                 }

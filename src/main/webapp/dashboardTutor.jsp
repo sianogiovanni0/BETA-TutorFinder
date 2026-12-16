@@ -1,6 +1,7 @@
 <%@ page contentType="text/html; charset=UTF-8" pageEncoding="UTF-8" %>
 <%@ taglib prefix="c" uri="jakarta.tags.core" %>
 <%@ taglib prefix="fmt" uri="jakarta.tags.fmt" %>
+<%@ taglib prefix="fn" uri="jakarta.tags.functions" %>
 
 <c:if test="${empty sessionScope.utente or sessionScope.ruolo != 'TUTOR'}">
   <c:redirect url="/login.jsp"/>
@@ -25,7 +26,7 @@
     <div class="nav-actions" style="margin-right: 0; gap: 0.75rem; display: flex; align-items: center;">
       <div class="user-menu" style="position: relative;">
         <button type="button" id="userMenuBtn" class="btn btn-outline-primary nav-btn"
-                style="display: flex; width: auto; align-items: center; gap: 0.4rem;">
+                style="display: flex; width: auto; white-space: nowrap; align-items: center; gap: 0.4rem;">
           <span>${sessionScope.utente.nome} ${sessionScope.utente.cognome}</span>
           <span style="font-size: 0.75rem;">▾</span>
         </button>
@@ -132,7 +133,7 @@
         <div style="display: flex; flex-direction: column; gap: 0.85rem;">
           <c:forEach var="p" items="${prenotazioniList}">
             <div style="border: 1px solid var(--border-color); border-radius: 10px; padding: 1rem 1.25rem;
-                                        display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 1rem;">
+                        display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 1rem;">
               <div>
                 <div style="display: flex; align-items: center; gap: 0.6rem; margin-bottom: 0.25rem;">
                   <strong style="font-size: 1rem; color: var(--text-dark);">${p.nomeMateria}</strong>
@@ -149,7 +150,20 @@
                 </div>
               </div>
 
-              <div style="display: flex; gap: 0.5rem;">
+              <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem;">
+                  <%-- Servizio MostraDatiRichiedente --%>
+                <button type="button" class="btn btn-outline-neutral"
+                        style="width: auto; padding: 0.4rem 0.75rem; font-size: 0.82rem; white-space: nowrap;"
+                        onclick="apriDatiStudente(this)"
+                        data-nome="${fn:escapeXml(p.nomeRichiedente)} ${fn:escapeXml(p.cognomeRichiedente)}"
+                        data-email="${fn:escapeXml(p.emailRichiedente)}"
+                        data-nascita="${p.dataDiNascitaRichiedente}"
+                        data-cdl="${fn:escapeXml(p.corsoDiLaureaRichiedente)}"
+                        data-anno="${p.annoIscrizioneRichiedente}"
+                        data-bio="${not empty p.bioRichiedente ? fn:escapeXml(p.bioRichiedente) : 'Nessuna biografia inserita.'}">
+                  Dati Studente
+                </button>
+
                 <c:if test="${p.stato == 'In Attesa'}">
                   <form action="${pageContext.request.contextPath}/GestionePrenotazioniTutorServlet" method="POST">
                     <input type="hidden" name="idPrenotazione" value="${p.idPrenotazione}">
@@ -226,13 +240,13 @@
       <div style="display: flex; flex-direction: column; gap: 0.5rem; max-height: 260px; overflow-y: auto;">
         <c:forEach var="s" items="${slotsList}">
           <div style="display: flex; justify-content: space-between; align-items: center;
-                                    padding: 0.55rem 0.75rem; border: 1px solid var(--border-color); border-radius: 8px; font-size: 0.88rem;">
+                      padding: 0.55rem 0.75rem; border: 1px solid var(--border-color); border-radius: 8px; font-size: 0.88rem;">
             <div>
               <strong>${s.data}</strong> • ${s.oraInizio} - ${s.oraFine}
               <span style="margin-left: 0.4rem; font-size: 0.75rem; font-weight: 700;
                       color: ${s.statoSlot == 'Disponibile' ? '#059669' : '#B91C1C'};">
-                                    [${s.statoSlot}]
-                                </span>
+                [${s.statoSlot}]
+              </span>
             </div>
             <c:if test="${s.statoSlot == 'Disponibile'}">
               <form action="${pageContext.request.contextPath}/GestioneSlotServlet" method="POST">
@@ -275,7 +289,7 @@
       <div style="display: flex; flex-direction: column; gap: 0.5rem;">
         <c:forEach var="mi" items="${materieInsegnate}">
           <div style="display: flex; justify-content: space-between; align-items: center;
-                                    padding: 0.55rem 0.75rem; border: 1px solid var(--border-color); border-radius: 8px; font-size: 0.88rem;">
+                      padding: 0.55rem 0.75rem; border: 1px solid var(--border-color); border-radius: 8px; font-size: 0.88rem;">
             <span><strong>${mi.nomeMateria}</strong> <span style="color: var(--text-muted);">(${mi.corsoDiLaurea})</span></span>
             <form action="${pageContext.request.contextPath}/GestioneSlotServlet" method="POST">
               <input type="hidden" name="azione" value="rimuoviMateria">
@@ -340,7 +354,7 @@
       <div style="display: flex; flex-direction: column; gap: 0.5rem;">
         <c:forEach var="mat" items="${materialiList}">
           <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0.75rem;
-                                    padding: 0.6rem 0.85rem; border: 1px solid var(--border-color); border-radius: 8px; font-size: 0.88rem;">
+                      padding: 0.6rem 0.85rem; border: 1px solid var(--border-color); border-radius: 8px; font-size: 0.88rem;">
             <div>
               <strong>${mat.titolo}</strong> <span style="color: var(--text-muted);">[${mat.formato}]</span>
               • Destinatario: <strong>${mat.nomeRichiedente} ${mat.cognomeRichiedente}</strong>
@@ -365,8 +379,33 @@
   </section>
 
 </main>
-<!-- Apertura/chiusura menu profilo -->
+
+<%-- MODALE DETTAGLI RICHIEDENTE (Servizio MostraDatiRichiedente) --%>
+<div id="studenteModal" onclick="if(event.target===this) this.style.display='none'"
+     style="display: none; position: fixed; inset: 0; background: rgba(15, 23, 42, 0.45); z-index: 2000;
+            align-items: center; justify-content: center; padding: 1rem;">
+  <div class="auth-card" style="max-width: 460px; width: 100%; position: relative; margin: 0; padding: 1.5rem;">
+    <h2 id="modNome" style="font-size: 1.25rem; font-weight: 700; margin-bottom: 0.85rem; color: var(--text-dark);"></h2>
+    <div style="display: flex; flex-direction: column; gap: 0.45rem; font-size: 0.92rem; color: var(--text-dark);">
+      <div><strong>Email:</strong> <span id="modEmail"></span></div>
+      <div><strong>Data di nascita:</strong> <span id="modNascita"></span></div>
+      <div><strong>Corso di Laurea:</strong> <span id="modCdl"></span></div>
+      <div><strong>Anno di iscrizione:</strong> <span id="modAnno"></span></div>
+    </div>
+    <div style="margin-top: 0.9rem;">
+      <div style="font-size: 0.82rem; font-weight: 600; color: var(--text-muted); margin-bottom: 0.25rem;">Biografia</div>
+      <p id="modBio" style="margin: 0; padding: 0.75rem; background: #F8FAFC; border: 1px solid var(--border-color);
+                            border-radius: 8px; font-size: 0.88rem; color: var(--text-dark); line-height: 1.45;"></p>
+    </div>
+    <button type="button" class="btn btn-primary" style="margin-top: 1.15rem;"
+            onclick="document.getElementById('studenteModal').style.display='none'">
+      Chiudi
+    </button>
+  </div>
+</div>
+
 <script>
+  // Apertura/chiusura menu profilo
   const userMenuBtn = document.getElementById("userMenuBtn");
   const userDropdown = document.getElementById("userDropdown");
   userMenuBtn.addEventListener("click", (e) => {
@@ -374,6 +413,17 @@
     userDropdown.classList.toggle("open");
   });
   document.addEventListener("click", () => userDropdown.classList.remove("open"));
+
+  // Apertura modale MostraDatiRichiedente
+  function apriDatiStudente(btn) {
+    document.getElementById("modNome").textContent = btn.dataset.nome;
+    document.getElementById("modEmail").textContent = btn.dataset.email;
+    document.getElementById("modNascita").textContent = btn.dataset.nascita;
+    document.getElementById("modCdl").textContent = btn.dataset.cdl;
+    document.getElementById("modAnno").textContent = btn.dataset.anno;
+    document.getElementById("modBio").textContent = btn.dataset.bio;
+    document.getElementById("studenteModal").style.display = "flex";
+  }
 </script>
 </body>
 </html>
