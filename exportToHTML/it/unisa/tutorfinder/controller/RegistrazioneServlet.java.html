@@ -1,0 +1,160 @@
+<html>
+<head>
+<title>RegistrazioneServlet.java</title>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+<style type="text/css">
+.s0 { color: #cf8e6d;}
+.s1 { color: #bcbec4;}
+.s2 { color: #bcbec4;}
+.s3 { color: #6aab73;}
+.s4 { color: #2aacb8;}
+</style>
+</head>
+<body bgcolor="#1e1f22">
+<table CELLSPACING=0 CELLPADDING=5 COLS=1 WIDTH="100%" BGCOLOR="#606060" >
+<tr><td><center>
+<font face="Arial, Helvetica" color="#000000">
+RegistrazioneServlet.java</font>
+</center></td></tr></table>
+<pre><span class="s0">package </span><span class="s1">it</span><span class="s2">.</span><span class="s1">unisa</span><span class="s2">.</span><span class="s1">tutorfinder</span><span class="s2">.</span><span class="s1">controller</span><span class="s2">;</span>
+
+<span class="s0">import </span><span class="s1">it</span><span class="s2">.</span><span class="s1">unisa</span><span class="s2">.</span><span class="s1">tutorfinder</span><span class="s2">.</span><span class="s1">model</span><span class="s2">.</span><span class="s1">bean</span><span class="s2">.</span><span class="s1">Richiedente</span><span class="s2">;</span>
+<span class="s0">import </span><span class="s1">it</span><span class="s2">.</span><span class="s1">unisa</span><span class="s2">.</span><span class="s1">tutorfinder</span><span class="s2">.</span><span class="s1">model</span><span class="s2">.</span><span class="s1">bean</span><span class="s2">.</span><span class="s1">Tutor</span><span class="s2">;</span>
+<span class="s0">import </span><span class="s1">it</span><span class="s2">.</span><span class="s1">unisa</span><span class="s2">.</span><span class="s1">tutorfinder</span><span class="s2">.</span><span class="s1">model</span><span class="s2">.</span><span class="s1">dao</span><span class="s2">.</span><span class="s1">UtenteDAO</span><span class="s2">;</span>
+<span class="s0">import </span><span class="s1">it</span><span class="s2">.</span><span class="s1">unisa</span><span class="s2">.</span><span class="s1">tutorfinder</span><span class="s2">.</span><span class="s1">util</span><span class="s2">.</span><span class="s1">PasswordHasher</span><span class="s2">;</span>
+<span class="s0">import </span><span class="s1">jakarta</span><span class="s2">.</span><span class="s1">servlet</span><span class="s2">.</span><span class="s1">ServletException</span><span class="s2">;</span>
+<span class="s0">import </span><span class="s1">jakarta</span><span class="s2">.</span><span class="s1">servlet</span><span class="s2">.</span><span class="s1">annotation</span><span class="s2">.</span><span class="s1">WebServlet</span><span class="s2">;</span>
+<span class="s0">import </span><span class="s1">jakarta</span><span class="s2">.</span><span class="s1">servlet</span><span class="s2">.</span><span class="s1">http</span><span class="s2">.</span><span class="s1">HttpServlet</span><span class="s2">;</span>
+<span class="s0">import </span><span class="s1">jakarta</span><span class="s2">.</span><span class="s1">servlet</span><span class="s2">.</span><span class="s1">http</span><span class="s2">.</span><span class="s1">HttpServletRequest</span><span class="s2">;</span>
+<span class="s0">import </span><span class="s1">jakarta</span><span class="s2">.</span><span class="s1">servlet</span><span class="s2">.</span><span class="s1">http</span><span class="s2">.</span><span class="s1">HttpServletResponse</span><span class="s2">;</span>
+
+<span class="s0">import </span><span class="s1">java</span><span class="s2">.</span><span class="s1">io</span><span class="s2">.</span><span class="s1">IOException</span><span class="s2">;</span>
+<span class="s0">import </span><span class="s1">java</span><span class="s2">.</span><span class="s1">math</span><span class="s2">.</span><span class="s1">BigDecimal</span><span class="s2">;</span>
+<span class="s0">import </span><span class="s1">java</span><span class="s2">.</span><span class="s1">sql</span><span class="s2">.</span><span class="s1">Date</span><span class="s2">;</span>
+<span class="s0">import </span><span class="s1">java</span><span class="s2">.</span><span class="s1">sql</span><span class="s2">.</span><span class="s1">SQLException</span><span class="s2">;</span>
+
+<span class="s1">@WebServlet</span><span class="s2">(</span><span class="s3">&quot;/RegistrazioneServlet&quot;</span><span class="s2">)</span>
+<span class="s0">public class </span><span class="s1">RegistrazioneServlet </span><span class="s0">extends </span><span class="s1">HttpServlet </span><span class="s2">{</span>
+
+    <span class="s1">@Override</span>
+    <span class="s0">protected void </span><span class="s1">doPost</span><span class="s2">(</span><span class="s1">HttpServletRequest request</span><span class="s2">, </span><span class="s1">HttpServletResponse response</span><span class="s2">)</span>
+            <span class="s0">throws </span><span class="s1">ServletException</span><span class="s2">, </span><span class="s1">IOException </span><span class="s2">{</span>
+
+        <span class="s1">request</span><span class="s2">.</span><span class="s1">setCharacterEncoding</span><span class="s2">(</span><span class="s3">&quot;UTF-8&quot;</span><span class="s2">);</span>
+
+        <span class="s1">String ruolo </span><span class="s2">= </span><span class="s1">request</span><span class="s2">.</span><span class="s1">getParameter</span><span class="s2">(</span><span class="s3">&quot;ruolo&quot;</span><span class="s2">);</span>
+        <span class="s1">String paginaOrigine </span><span class="s2">= </span><span class="s3">&quot;TUTOR&quot;</span><span class="s2">.</span><span class="s1">equalsIgnoreCase</span><span class="s2">(</span><span class="s1">ruolo</span><span class="s2">)</span>
+                <span class="s2">? </span><span class="s3">&quot;/registrazioneTutor.jsp&quot;</span>
+                <span class="s2">: </span><span class="s3">&quot;/registrazioneRichiedente.jsp&quot;</span><span class="s2">;</span>
+
+        <span class="s1">String nome </span><span class="s2">= </span><span class="s1">request</span><span class="s2">.</span><span class="s1">getParameter</span><span class="s2">(</span><span class="s3">&quot;nome&quot;</span><span class="s2">);</span>
+        <span class="s1">String cognome </span><span class="s2">= </span><span class="s1">request</span><span class="s2">.</span><span class="s1">getParameter</span><span class="s2">(</span><span class="s3">&quot;cognome&quot;</span><span class="s2">);</span>
+        <span class="s1">String dataNascitaStr </span><span class="s2">= </span><span class="s1">request</span><span class="s2">.</span><span class="s1">getParameter</span><span class="s2">(</span><span class="s3">&quot;dataDiNascita&quot;</span><span class="s2">);</span>
+        <span class="s1">String email </span><span class="s2">= </span><span class="s1">request</span><span class="s2">.</span><span class="s1">getParameter</span><span class="s2">(</span><span class="s3">&quot;email&quot;</span><span class="s2">);</span>
+        <span class="s1">String bio </span><span class="s2">= </span><span class="s1">request</span><span class="s2">.</span><span class="s1">getParameter</span><span class="s2">(</span><span class="s3">&quot;bio&quot;</span><span class="s2">);</span>
+        <span class="s1">String password </span><span class="s2">= </span><span class="s1">request</span><span class="s2">.</span><span class="s1">getParameter</span><span class="s2">(</span><span class="s3">&quot;password&quot;</span><span class="s2">);</span>
+        <span class="s1">String confermaPassword </span><span class="s2">= </span><span class="s1">request</span><span class="s2">.</span><span class="s1">getParameter</span><span class="s2">(</span><span class="s3">&quot;confermaPassword&quot;</span><span class="s2">);</span>
+
+        <span class="s0">if </span><span class="s2">(</span><span class="s1">isBlank</span><span class="s2">(</span><span class="s1">nome</span><span class="s2">) || </span><span class="s1">isBlank</span><span class="s2">(</span><span class="s1">cognome</span><span class="s2">) || </span><span class="s1">isBlank</span><span class="s2">(</span><span class="s1">dataNascitaStr</span><span class="s2">)</span>
+                <span class="s2">|| </span><span class="s1">isBlank</span><span class="s2">(</span><span class="s1">email</span><span class="s2">) || </span><span class="s1">isBlank</span><span class="s2">(</span><span class="s1">password</span><span class="s2">) || </span><span class="s1">isBlank</span><span class="s2">(</span><span class="s1">confermaPassword</span><span class="s2">)) {</span>
+            <span class="s1">tornaConErrore</span><span class="s2">(</span><span class="s1">request</span><span class="s2">, </span><span class="s1">response</span><span class="s2">, </span><span class="s1">paginaOrigine</span><span class="s2">, </span><span class="s3">&quot;Compila tutti i campi obbligatori.&quot;</span><span class="s2">);</span>
+            <span class="s0">return</span><span class="s2">;</span>
+        <span class="s2">}</span>
+
+        <span class="s0">if </span><span class="s2">(!</span><span class="s1">password</span><span class="s2">.</span><span class="s1">equals</span><span class="s2">(</span><span class="s1">confermaPassword</span><span class="s2">)) {</span>
+            <span class="s1">tornaConErrore</span><span class="s2">(</span><span class="s1">request</span><span class="s2">, </span><span class="s1">response</span><span class="s2">, </span><span class="s1">paginaOrigine</span><span class="s2">, </span><span class="s3">&quot;Le password inserite non coincidono.&quot;</span><span class="s2">);</span>
+            <span class="s0">return</span><span class="s2">;</span>
+        <span class="s2">}</span>
+
+        <span class="s0">if </span><span class="s2">(</span><span class="s1">password</span><span class="s2">.</span><span class="s1">length</span><span class="s2">() &lt; </span><span class="s4">6</span><span class="s2">) {</span>
+            <span class="s1">tornaConErrore</span><span class="s2">(</span><span class="s1">request</span><span class="s2">, </span><span class="s1">response</span><span class="s2">, </span><span class="s1">paginaOrigine</span><span class="s2">, </span><span class="s3">&quot;La password deve contenere almeno 6 caratteri.&quot;</span><span class="s2">);</span>
+            <span class="s0">return</span><span class="s2">;</span>
+        <span class="s2">}</span>
+
+        <span class="s1">UtenteDAO utenteDAO </span><span class="s2">= </span><span class="s0">new </span><span class="s1">UtenteDAO</span><span class="s2">();</span>
+
+        <span class="s0">try </span><span class="s2">{</span>
+            <span class="s0">if </span><span class="s2">(</span><span class="s1">utenteDAO</span><span class="s2">.</span><span class="s1">emailEsistente</span><span class="s2">(</span><span class="s1">email</span><span class="s2">.</span><span class="s1">trim</span><span class="s2">())) {</span>
+                <span class="s1">tornaConErrore</span><span class="s2">(</span><span class="s1">request</span><span class="s2">, </span><span class="s1">response</span><span class="s2">, </span><span class="s1">paginaOrigine</span><span class="s2">, </span><span class="s3">&quot;Questa e-mail risulta già registrata.&quot;</span><span class="s2">);</span>
+                <span class="s0">return</span><span class="s2">;</span>
+            <span class="s2">}</span>
+
+            <span class="s1">Date dataDiNascita </span><span class="s2">= </span><span class="s1">Date</span><span class="s2">.</span><span class="s1">valueOf</span><span class="s2">(</span><span class="s1">dataNascitaStr</span><span class="s2">);</span>
+            <span class="s1">String passwordHash </span><span class="s2">= </span><span class="s1">PasswordHasher</span><span class="s2">.</span><span class="s1">hash</span><span class="s2">(</span><span class="s1">password</span><span class="s2">);</span>
+            <span class="s0">boolean </span><span class="s1">registrato </span><span class="s2">= </span><span class="s0">false</span><span class="s2">;</span>
+
+            <span class="s0">if </span><span class="s2">(</span><span class="s3">&quot;RICHIEDENTE&quot;</span><span class="s2">.</span><span class="s1">equalsIgnoreCase</span><span class="s2">(</span><span class="s1">ruolo</span><span class="s2">)) {</span>
+                <span class="s1">String corsoDiLaurea </span><span class="s2">= </span><span class="s1">request</span><span class="s2">.</span><span class="s1">getParameter</span><span class="s2">(</span><span class="s3">&quot;corsoDiLaurea&quot;</span><span class="s2">);</span>
+                <span class="s1">String annoStr </span><span class="s2">= </span><span class="s1">request</span><span class="s2">.</span><span class="s1">getParameter</span><span class="s2">(</span><span class="s3">&quot;annoIscrizione&quot;</span><span class="s2">);</span>
+
+                <span class="s0">if </span><span class="s2">(</span><span class="s1">isBlank</span><span class="s2">(</span><span class="s1">corsoDiLaurea</span><span class="s2">) || </span><span class="s1">isBlank</span><span class="s2">(</span><span class="s1">annoStr</span><span class="s2">)) {</span>
+                    <span class="s1">tornaConErrore</span><span class="s2">(</span><span class="s1">request</span><span class="s2">, </span><span class="s1">response</span><span class="s2">, </span><span class="s1">paginaOrigine</span><span class="s2">, </span><span class="s3">&quot;Inserisci Corso di Laurea e Anno di iscrizione.&quot;</span><span class="s2">);</span>
+                    <span class="s0">return</span><span class="s2">;</span>
+                <span class="s2">}</span>
+
+                <span class="s1">Richiedente r </span><span class="s2">= </span><span class="s0">new </span><span class="s1">Richiedente</span><span class="s2">();</span>
+                <span class="s1">r</span><span class="s2">.</span><span class="s1">setNome</span><span class="s2">(</span><span class="s1">nome</span><span class="s2">.</span><span class="s1">trim</span><span class="s2">());</span>
+                <span class="s1">r</span><span class="s2">.</span><span class="s1">setCognome</span><span class="s2">(</span><span class="s1">cognome</span><span class="s2">.</span><span class="s1">trim</span><span class="s2">());</span>
+                <span class="s1">r</span><span class="s2">.</span><span class="s1">setEmail</span><span class="s2">(</span><span class="s1">email</span><span class="s2">.</span><span class="s1">trim</span><span class="s2">());</span>
+                <span class="s1">r</span><span class="s2">.</span><span class="s1">setPassword</span><span class="s2">(</span><span class="s1">passwordHash</span><span class="s2">);</span>
+                <span class="s1">r</span><span class="s2">.</span><span class="s1">setDataDiNascita</span><span class="s2">(</span><span class="s1">dataDiNascita</span><span class="s2">);</span>
+                <span class="s1">r</span><span class="s2">.</span><span class="s1">setBio</span><span class="s2">(</span><span class="s1">bio</span><span class="s2">);</span>
+                <span class="s1">r</span><span class="s2">.</span><span class="s1">setCorsoDiLaurea</span><span class="s2">(</span><span class="s1">corsoDiLaurea</span><span class="s2">.</span><span class="s1">trim</span><span class="s2">());</span>
+                <span class="s1">r</span><span class="s2">.</span><span class="s1">setAnnoIscrizione</span><span class="s2">(</span><span class="s1">Integer</span><span class="s2">.</span><span class="s1">parseInt</span><span class="s2">(</span><span class="s1">annoStr</span><span class="s2">));</span>
+
+                <span class="s1">registrato </span><span class="s2">= </span><span class="s1">utenteDAO</span><span class="s2">.</span><span class="s1">registraRichiedente</span><span class="s2">(</span><span class="s1">r</span><span class="s2">);</span>
+
+            <span class="s2">} </span><span class="s0">else if </span><span class="s2">(</span><span class="s3">&quot;TUTOR&quot;</span><span class="s2">.</span><span class="s1">equalsIgnoreCase</span><span class="s2">(</span><span class="s1">ruolo</span><span class="s2">)) {</span>
+                <span class="s1">String tariffaStr </span><span class="s2">= </span><span class="s1">request</span><span class="s2">.</span><span class="s1">getParameter</span><span class="s2">(</span><span class="s3">&quot;tariffaOraria&quot;</span><span class="s2">);</span>
+                <span class="s1">String modalita </span><span class="s2">= </span><span class="s1">request</span><span class="s2">.</span><span class="s1">getParameter</span><span class="s2">(</span><span class="s3">&quot;modalitaSupportate&quot;</span><span class="s2">);</span>
+
+                <span class="s0">if </span><span class="s2">(</span><span class="s1">isBlank</span><span class="s2">(</span><span class="s1">tariffaStr</span><span class="s2">) || </span><span class="s1">isBlank</span><span class="s2">(</span><span class="s1">modalita</span><span class="s2">)) {</span>
+                    <span class="s1">tornaConErrore</span><span class="s2">(</span><span class="s1">request</span><span class="s2">, </span><span class="s1">response</span><span class="s2">, </span><span class="s1">paginaOrigine</span><span class="s2">, </span><span class="s3">&quot;Inserisci Tariffa Oraria e Modalità supportate.&quot;</span><span class="s2">);</span>
+                    <span class="s0">return</span><span class="s2">;</span>
+                <span class="s2">}</span>
+
+                <span class="s1">BigDecimal tariffa </span><span class="s2">= </span><span class="s0">new </span><span class="s1">BigDecimal</span><span class="s2">(</span><span class="s1">tariffaStr</span><span class="s2">);</span>
+                <span class="s0">if </span><span class="s2">(</span><span class="s1">tariffa</span><span class="s2">.</span><span class="s1">compareTo</span><span class="s2">(</span><span class="s1">BigDecimal</span><span class="s2">.</span><span class="s1">ZERO</span><span class="s2">) &lt;= </span><span class="s4">0</span><span class="s2">) {</span>
+                    <span class="s1">tornaConErrore</span><span class="s2">(</span><span class="s1">request</span><span class="s2">, </span><span class="s1">response</span><span class="s2">, </span><span class="s1">paginaOrigine</span><span class="s2">, </span><span class="s3">&quot;La tariffa oraria deve essere maggiore di zero.&quot;</span><span class="s2">);</span>
+                    <span class="s0">return</span><span class="s2">;</span>
+                <span class="s2">}</span>
+
+                <span class="s1">Tutor t </span><span class="s2">= </span><span class="s0">new </span><span class="s1">Tutor</span><span class="s2">();</span>
+                <span class="s1">t</span><span class="s2">.</span><span class="s1">setNome</span><span class="s2">(</span><span class="s1">nome</span><span class="s2">.</span><span class="s1">trim</span><span class="s2">());</span>
+                <span class="s1">t</span><span class="s2">.</span><span class="s1">setCognome</span><span class="s2">(</span><span class="s1">cognome</span><span class="s2">.</span><span class="s1">trim</span><span class="s2">());</span>
+                <span class="s1">t</span><span class="s2">.</span><span class="s1">setEmail</span><span class="s2">(</span><span class="s1">email</span><span class="s2">.</span><span class="s1">trim</span><span class="s2">());</span>
+                <span class="s1">t</span><span class="s2">.</span><span class="s1">setPassword</span><span class="s2">(</span><span class="s1">passwordHash</span><span class="s2">);</span>
+                <span class="s1">t</span><span class="s2">.</span><span class="s1">setDataDiNascita</span><span class="s2">(</span><span class="s1">dataDiNascita</span><span class="s2">);</span>
+                <span class="s1">t</span><span class="s2">.</span><span class="s1">setBio</span><span class="s2">(</span><span class="s1">bio</span><span class="s2">);</span>
+                <span class="s1">t</span><span class="s2">.</span><span class="s1">setTariffaOraria</span><span class="s2">(</span><span class="s1">tariffa</span><span class="s2">);</span>
+                <span class="s1">t</span><span class="s2">.</span><span class="s1">setModalitaSupportate</span><span class="s2">(</span><span class="s1">modalita</span><span class="s2">);</span>
+
+                <span class="s1">registrato </span><span class="s2">= </span><span class="s1">utenteDAO</span><span class="s2">.</span><span class="s1">registraTutor</span><span class="s2">(</span><span class="s1">t</span><span class="s2">);</span>
+            <span class="s2">}</span>
+
+            <span class="s0">if </span><span class="s2">(</span><span class="s1">registrato</span><span class="s2">) {</span>
+                <span class="s1">response</span><span class="s2">.</span><span class="s1">sendRedirect</span><span class="s2">(</span><span class="s1">request</span><span class="s2">.</span><span class="s1">getContextPath</span><span class="s2">() + </span><span class="s3">&quot;/login.jsp?msg=registrato&quot;</span><span class="s2">);</span>
+            <span class="s2">} </span><span class="s0">else </span><span class="s2">{</span>
+                <span class="s1">tornaConErrore</span><span class="s2">(</span><span class="s1">request</span><span class="s2">, </span><span class="s1">response</span><span class="s2">, </span><span class="s1">paginaOrigine</span><span class="s2">, </span><span class="s3">&quot;Errore durante il salvataggio dei dati. Riprova.&quot;</span><span class="s2">);</span>
+            <span class="s2">}</span>
+
+        <span class="s2">} </span><span class="s0">catch </span><span class="s2">(</span><span class="s1">IllegalArgumentException e</span><span class="s2">) {</span>
+            <span class="s1">tornaConErrore</span><span class="s2">(</span><span class="s1">request</span><span class="s2">, </span><span class="s1">response</span><span class="s2">, </span><span class="s1">paginaOrigine</span><span class="s2">, </span><span class="s3">&quot;Formato data o numero non valido.&quot;</span><span class="s2">);</span>
+        <span class="s2">} </span><span class="s0">catch </span><span class="s2">(</span><span class="s1">SQLException e</span><span class="s2">) {</span>
+            <span class="s1">e</span><span class="s2">.</span><span class="s1">printStackTrace</span><span class="s2">();</span>
+            <span class="s1">tornaConErrore</span><span class="s2">(</span><span class="s1">request</span><span class="s2">, </span><span class="s1">response</span><span class="s2">, </span><span class="s1">paginaOrigine</span><span class="s2">, </span><span class="s3">&quot;Errore di connessione al database.&quot;</span><span class="s2">);</span>
+        <span class="s2">}</span>
+    <span class="s2">}</span>
+
+    <span class="s0">private void </span><span class="s1">tornaConErrore</span><span class="s2">(</span><span class="s1">HttpServletRequest req</span><span class="s2">, </span><span class="s1">HttpServletResponse resp</span><span class="s2">, </span><span class="s1">String jsp</span><span class="s2">, </span><span class="s1">String msg</span><span class="s2">)</span>
+            <span class="s0">throws </span><span class="s1">ServletException</span><span class="s2">, </span><span class="s1">IOException </span><span class="s2">{</span>
+        <span class="s1">req</span><span class="s2">.</span><span class="s1">setAttribute</span><span class="s2">(</span><span class="s3">&quot;errore&quot;</span><span class="s2">, </span><span class="s1">msg</span><span class="s2">);</span>
+        <span class="s1">req</span><span class="s2">.</span><span class="s1">getRequestDispatcher</span><span class="s2">(</span><span class="s1">jsp</span><span class="s2">).</span><span class="s1">forward</span><span class="s2">(</span><span class="s1">req</span><span class="s2">, </span><span class="s1">resp</span><span class="s2">);</span>
+    <span class="s2">}</span>
+
+    <span class="s0">private boolean </span><span class="s1">isBlank</span><span class="s2">(</span><span class="s1">String s</span><span class="s2">) {</span>
+        <span class="s0">return </span><span class="s1">s </span><span class="s2">== </span><span class="s0">null </span><span class="s2">|| </span><span class="s1">s</span><span class="s2">.</span><span class="s1">trim</span><span class="s2">().</span><span class="s1">isEmpty</span><span class="s2">();</span>
+    <span class="s2">}</span>
+<span class="s2">}</span></pre>
+</body>
+</html>

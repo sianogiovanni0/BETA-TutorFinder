@@ -1,0 +1,118 @@
+<html>
+<head>
+<title>CercaTutorServlet.java</title>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+<style type="text/css">
+.s0 { color: #cf8e6d;}
+.s1 { color: #bcbec4;}
+.s2 { color: #bcbec4;}
+.s3 { color: #6aab73;}
+.s4 { color: #7a7e85;}
+.s5 { color: #2aacb8;}
+</style>
+</head>
+<body bgcolor="#1e1f22">
+<table CELLSPACING=0 CELLPADDING=5 COLS=1 WIDTH="100%" BGCOLOR="#606060" >
+<tr><td><center>
+<font face="Arial, Helvetica" color="#000000">
+CercaTutorServlet.java</font>
+</center></td></tr></table>
+<pre><span class="s0">package </span><span class="s1">it</span><span class="s2">.</span><span class="s1">unisa</span><span class="s2">.</span><span class="s1">tutorfinder</span><span class="s2">.</span><span class="s1">controller</span><span class="s2">;</span>
+
+<span class="s0">import </span><span class="s1">it</span><span class="s2">.</span><span class="s1">unisa</span><span class="s2">.</span><span class="s1">tutorfinder</span><span class="s2">.</span><span class="s1">model</span><span class="s2">.</span><span class="s1">bean</span><span class="s2">.</span><span class="s1">Materia</span><span class="s2">;</span>
+<span class="s0">import </span><span class="s1">it</span><span class="s2">.</span><span class="s1">unisa</span><span class="s2">.</span><span class="s1">tutorfinder</span><span class="s2">.</span><span class="s1">model</span><span class="s2">.</span><span class="s1">bean</span><span class="s2">.</span><span class="s1">Richiedente</span><span class="s2">;</span>
+<span class="s0">import </span><span class="s1">it</span><span class="s2">.</span><span class="s1">unisa</span><span class="s2">.</span><span class="s1">tutorfinder</span><span class="s2">.</span><span class="s1">model</span><span class="s2">.</span><span class="s1">bean</span><span class="s2">.</span><span class="s1">Tutor</span><span class="s2">;</span>
+<span class="s0">import </span><span class="s1">it</span><span class="s2">.</span><span class="s1">unisa</span><span class="s2">.</span><span class="s1">tutorfinder</span><span class="s2">.</span><span class="s1">model</span><span class="s2">.</span><span class="s1">bean</span><span class="s2">.</span><span class="s1">Utente</span><span class="s2">;</span>
+<span class="s0">import </span><span class="s1">it</span><span class="s2">.</span><span class="s1">unisa</span><span class="s2">.</span><span class="s1">tutorfinder</span><span class="s2">.</span><span class="s1">model</span><span class="s2">.</span><span class="s1">dao</span><span class="s2">.</span><span class="s1">MateriaDAO</span><span class="s2">;</span>
+<span class="s0">import </span><span class="s1">it</span><span class="s2">.</span><span class="s1">unisa</span><span class="s2">.</span><span class="s1">tutorfinder</span><span class="s2">.</span><span class="s1">model</span><span class="s2">.</span><span class="s1">dao</span><span class="s2">.</span><span class="s1">TutorDAO</span><span class="s2">;</span>
+<span class="s0">import </span><span class="s1">jakarta</span><span class="s2">.</span><span class="s1">servlet</span><span class="s2">.</span><span class="s1">ServletException</span><span class="s2">;</span>
+<span class="s0">import </span><span class="s1">jakarta</span><span class="s2">.</span><span class="s1">servlet</span><span class="s2">.</span><span class="s1">annotation</span><span class="s2">.</span><span class="s1">WebServlet</span><span class="s2">;</span>
+<span class="s0">import </span><span class="s1">jakarta</span><span class="s2">.</span><span class="s1">servlet</span><span class="s2">.</span><span class="s1">http</span><span class="s2">.</span><span class="s1">HttpServlet</span><span class="s2">;</span>
+<span class="s0">import </span><span class="s1">jakarta</span><span class="s2">.</span><span class="s1">servlet</span><span class="s2">.</span><span class="s1">http</span><span class="s2">.</span><span class="s1">HttpServletRequest</span><span class="s2">;</span>
+<span class="s0">import </span><span class="s1">jakarta</span><span class="s2">.</span><span class="s1">servlet</span><span class="s2">.</span><span class="s1">http</span><span class="s2">.</span><span class="s1">HttpServletResponse</span><span class="s2">;</span>
+<span class="s0">import </span><span class="s1">jakarta</span><span class="s2">.</span><span class="s1">servlet</span><span class="s2">.</span><span class="s1">http</span><span class="s2">.</span><span class="s1">HttpSession</span><span class="s2">;</span>
+
+<span class="s0">import </span><span class="s1">java</span><span class="s2">.</span><span class="s1">io</span><span class="s2">.</span><span class="s1">IOException</span><span class="s2">;</span>
+<span class="s0">import </span><span class="s1">java</span><span class="s2">.</span><span class="s1">math</span><span class="s2">.</span><span class="s1">BigDecimal</span><span class="s2">;</span>
+<span class="s0">import </span><span class="s1">java</span><span class="s2">.</span><span class="s1">sql</span><span class="s2">.</span><span class="s1">SQLException</span><span class="s2">;</span>
+<span class="s0">import </span><span class="s1">java</span><span class="s2">.</span><span class="s1">util</span><span class="s2">.</span><span class="s1">List</span><span class="s2">;</span>
+
+<span class="s1">@WebServlet</span><span class="s2">(</span><span class="s3">&quot;/CercaTutorServlet&quot;</span><span class="s2">)</span>
+<span class="s0">public class </span><span class="s1">CercaTutorServlet </span><span class="s0">extends </span><span class="s1">HttpServlet </span><span class="s2">{</span>
+
+    <span class="s1">@Override</span>
+    <span class="s0">protected void </span><span class="s1">doGet</span><span class="s2">(</span><span class="s1">HttpServletRequest request</span><span class="s2">, </span><span class="s1">HttpServletResponse response</span><span class="s2">)</span>
+            <span class="s0">throws </span><span class="s1">ServletException</span><span class="s2">, </span><span class="s1">IOException </span><span class="s2">{</span>
+
+        <span class="s1">HttpSession session </span><span class="s2">= </span><span class="s1">request</span><span class="s2">.</span><span class="s1">getSession</span><span class="s2">(</span><span class="s0">false</span><span class="s2">);</span>
+        <span class="s1">Utente utente </span><span class="s2">= (</span><span class="s1">session </span><span class="s2">!= </span><span class="s0">null</span><span class="s2">) ? (</span><span class="s1">Utente</span><span class="s2">) </span><span class="s1">session</span><span class="s2">.</span><span class="s1">getAttribute</span><span class="s2">(</span><span class="s3">&quot;utente&quot;</span><span class="s2">) : </span><span class="s0">null</span><span class="s2">;</span>
+
+        <span class="s0">if </span><span class="s2">(!(</span><span class="s1">utente </span><span class="s0">instanceof </span><span class="s1">Richiedente</span><span class="s2">)) {</span>
+            <span class="s1">response</span><span class="s2">.</span><span class="s1">sendRedirect</span><span class="s2">(</span><span class="s1">request</span><span class="s2">.</span><span class="s1">getContextPath</span><span class="s2">() + </span><span class="s3">&quot;/login.jsp&quot;</span><span class="s2">);</span>
+            <span class="s0">return</span><span class="s2">;</span>
+        <span class="s2">}</span>
+
+        <span class="s1">Richiedente richiedente </span><span class="s2">= (</span><span class="s1">Richiedente</span><span class="s2">) </span><span class="s1">utente</span><span class="s2">;</span>
+
+        <span class="s1">String idMateriaStr </span><span class="s2">= </span><span class="s1">request</span><span class="s2">.</span><span class="s1">getParameter</span><span class="s2">(</span><span class="s3">&quot;idMateria&quot;</span><span class="s2">);</span>
+        <span class="s1">String keyword </span><span class="s2">= </span><span class="s1">request</span><span class="s2">.</span><span class="s1">getParameter</span><span class="s2">(</span><span class="s3">&quot;keyword&quot;</span><span class="s2">);</span>
+        <span class="s1">String modalita </span><span class="s2">= </span><span class="s1">request</span><span class="s2">.</span><span class="s1">getParameter</span><span class="s2">(</span><span class="s3">&quot;modalita&quot;</span><span class="s2">);</span>
+        <span class="s1">String tariffaMaxStr </span><span class="s2">= </span><span class="s1">request</span><span class="s2">.</span><span class="s1">getParameter</span><span class="s2">(</span><span class="s3">&quot;tariffaMax&quot;</span><span class="s2">);</span>
+        <span class="s1">String ordinamento </span><span class="s2">= </span><span class="s1">request</span><span class="s2">.</span><span class="s1">getParameter</span><span class="s2">(</span><span class="s3">&quot;ordinamento&quot;</span><span class="s2">);</span>
+        <span class="s1">String mostraTutti </span><span class="s2">= </span><span class="s1">request</span><span class="s2">.</span><span class="s1">getParameter</span><span class="s2">(</span><span class="s3">&quot;mostraTutti&quot;</span><span class="s2">);</span>
+
+        <span class="s1">Integer idMateria </span><span class="s2">= </span><span class="s0">null</span><span class="s2">;</span>
+        <span class="s0">if </span><span class="s2">(</span><span class="s1">idMateriaStr </span><span class="s2">!= </span><span class="s0">null </span><span class="s2">&amp;&amp; !</span><span class="s1">idMateriaStr</span><span class="s2">.</span><span class="s1">isEmpty</span><span class="s2">()) {</span>
+            <span class="s0">try </span><span class="s2">{</span>
+                <span class="s1">idMateria </span><span class="s2">= </span><span class="s1">Integer</span><span class="s2">.</span><span class="s1">parseInt</span><span class="s2">(</span><span class="s1">idMateriaStr</span><span class="s2">);</span>
+            <span class="s2">} </span><span class="s0">catch </span><span class="s2">(</span><span class="s1">NumberFormatException ignored</span><span class="s2">) {}</span>
+        <span class="s2">}</span>
+
+        <span class="s1">BigDecimal tariffaMax </span><span class="s2">= </span><span class="s0">null</span><span class="s2">;</span>
+        <span class="s0">if </span><span class="s2">(</span><span class="s1">tariffaMaxStr </span><span class="s2">!= </span><span class="s0">null </span><span class="s2">&amp;&amp; !</span><span class="s1">tariffaMaxStr</span><span class="s2">.</span><span class="s1">isEmpty</span><span class="s2">()) {</span>
+            <span class="s0">try </span><span class="s2">{</span>
+                <span class="s1">tariffaMax </span><span class="s2">= </span><span class="s0">new </span><span class="s1">BigDecimal</span><span class="s2">(</span><span class="s1">tariffaMaxStr</span><span class="s2">);</span>
+            <span class="s2">} </span><span class="s0">catch </span><span class="s2">(</span><span class="s1">NumberFormatException ignored</span><span class="s2">) {}</span>
+        <span class="s2">}</span>
+
+        <span class="s4">// Verifica se l'utente ha applicato almeno un filtro manuale</span>
+        <span class="s0">boolean </span><span class="s1">filtriAttivi </span><span class="s2">= (</span><span class="s1">idMateria </span><span class="s2">!= </span><span class="s0">null </span><span class="s2">&amp;&amp; </span><span class="s1">idMateria </span><span class="s2">&gt; </span><span class="s5">0</span><span class="s2">)</span>
+                <span class="s2">|| (</span><span class="s1">keyword </span><span class="s2">!= </span><span class="s0">null </span><span class="s2">&amp;&amp; !</span><span class="s1">keyword</span><span class="s2">.</span><span class="s1">trim</span><span class="s2">().</span><span class="s1">isEmpty</span><span class="s2">())</span>
+                <span class="s2">|| (</span><span class="s1">modalita </span><span class="s2">!= </span><span class="s0">null </span><span class="s2">&amp;&amp; !</span><span class="s1">modalita</span><span class="s2">.</span><span class="s1">trim</span><span class="s2">().</span><span class="s1">isEmpty</span><span class="s2">())</span>
+                <span class="s2">|| (</span><span class="s1">tariffaMax </span><span class="s2">!= </span><span class="s0">null </span><span class="s2">&amp;&amp; </span><span class="s1">tariffaMax</span><span class="s2">.</span><span class="s1">compareTo</span><span class="s2">(</span><span class="s1">BigDecimal</span><span class="s2">.</span><span class="s1">ZERO</span><span class="s2">) &gt; </span><span class="s5">0</span><span class="s2">)</span>
+                <span class="s2">|| </span><span class="s3">&quot;true&quot;</span><span class="s2">.</span><span class="s1">equalsIgnoreCase</span><span class="s2">(</span><span class="s1">mostraTutti</span><span class="s2">);</span>
+
+        <span class="s4">// Se non ci sono filtri manuali, filtra di default per il Corso di Laurea del richiedente</span>
+        <span class="s1">String filtroFacoltaDefault </span><span class="s2">= </span><span class="s1">filtriAttivi </span><span class="s2">? </span><span class="s0">null </span><span class="s2">: </span><span class="s1">richiedente</span><span class="s2">.</span><span class="s1">getCorsoDiLaurea</span><span class="s2">();</span>
+
+        <span class="s1">TutorDAO tutorDAO </span><span class="s2">= </span><span class="s0">new </span><span class="s1">TutorDAO</span><span class="s2">();</span>
+        <span class="s1">MateriaDAO materiaDAO </span><span class="s2">= </span><span class="s0">new </span><span class="s1">MateriaDAO</span><span class="s2">();</span>
+
+        <span class="s0">try </span><span class="s2">{</span>
+            <span class="s1">List</span><span class="s2">&lt;</span><span class="s1">Tutor</span><span class="s2">&gt; </span><span class="s1">tutorTrovati </span><span class="s2">= </span><span class="s1">tutorDAO</span><span class="s2">.</span><span class="s1">cercaTutor</span><span class="s2">(</span>
+                    <span class="s1">filtroFacoltaDefault</span><span class="s2">, </span><span class="s1">idMateria</span><span class="s2">, </span><span class="s1">keyword</span><span class="s2">, </span><span class="s1">modalita</span><span class="s2">, </span><span class="s1">tariffaMax</span><span class="s2">, </span><span class="s1">ordinamento</span>
+            <span class="s2">);</span>
+
+            <span class="s4">// Fallback: se al primo accesso non ci sono tutor per quella facoltà, mostra comunque tutti</span>
+            <span class="s0">boolean </span><span class="s1">filtroFacoltaApplicato </span><span class="s2">= (</span><span class="s1">filtroFacoltaDefault </span><span class="s2">!= </span><span class="s0">null </span><span class="s2">&amp;&amp; !</span><span class="s1">tutorTrovati</span><span class="s2">.</span><span class="s1">isEmpty</span><span class="s2">());</span>
+            <span class="s0">if </span><span class="s2">(</span><span class="s1">filtroFacoltaDefault </span><span class="s2">!= </span><span class="s0">null </span><span class="s2">&amp;&amp; </span><span class="s1">tutorTrovati</span><span class="s2">.</span><span class="s1">isEmpty</span><span class="s2">()) {</span>
+                <span class="s1">tutorTrovati </span><span class="s2">= </span><span class="s1">tutorDAO</span><span class="s2">.</span><span class="s1">cercaTutor</span><span class="s2">(</span><span class="s0">null</span><span class="s2">, </span><span class="s0">null</span><span class="s2">, </span><span class="s0">null</span><span class="s2">, </span><span class="s0">null</span><span class="s2">, </span><span class="s0">null</span><span class="s2">, </span><span class="s1">ordinamento</span><span class="s2">);</span>
+            <span class="s2">}</span>
+
+            <span class="s1">List</span><span class="s2">&lt;</span><span class="s1">Materia</span><span class="s2">&gt; </span><span class="s1">listaMaterie </span><span class="s2">= </span><span class="s1">materiaDAO</span><span class="s2">.</span><span class="s1">doRetrieveAll</span><span class="s2">();</span>
+
+            <span class="s1">request</span><span class="s2">.</span><span class="s1">setAttribute</span><span class="s2">(</span><span class="s3">&quot;tutorList&quot;</span><span class="s2">, </span><span class="s1">tutorTrovati</span><span class="s2">);</span>
+            <span class="s1">request</span><span class="s2">.</span><span class="s1">setAttribute</span><span class="s2">(</span><span class="s3">&quot;materieList&quot;</span><span class="s2">, </span><span class="s1">listaMaterie</span><span class="s2">);</span>
+            <span class="s1">request</span><span class="s2">.</span><span class="s1">setAttribute</span><span class="s2">(</span><span class="s3">&quot;filtroFacoltaApplicato&quot;</span><span class="s2">, </span><span class="s1">filtroFacoltaApplicato</span><span class="s2">);</span>
+
+            <span class="s1">request</span><span class="s2">.</span><span class="s1">getRequestDispatcher</span><span class="s2">(</span><span class="s3">&quot;/cercaTutor.jsp&quot;</span><span class="s2">).</span><span class="s1">forward</span><span class="s2">(</span><span class="s1">request</span><span class="s2">, </span><span class="s1">response</span><span class="s2">);</span>
+
+        <span class="s2">} </span><span class="s0">catch </span><span class="s2">(</span><span class="s1">SQLException e</span><span class="s2">) {</span>
+            <span class="s1">e</span><span class="s2">.</span><span class="s1">printStackTrace</span><span class="s2">();</span>
+            <span class="s1">request</span><span class="s2">.</span><span class="s1">setAttribute</span><span class="s2">(</span><span class="s3">&quot;errore&quot;</span><span class="s2">, </span><span class="s3">&quot;Errore durante il caricamento dei tutor.&quot;</span><span class="s2">);</span>
+            <span class="s1">request</span><span class="s2">.</span><span class="s1">getRequestDispatcher</span><span class="s2">(</span><span class="s3">&quot;/cercaTutor.jsp&quot;</span><span class="s2">).</span><span class="s1">forward</span><span class="s2">(</span><span class="s1">request</span><span class="s2">, </span><span class="s1">response</span><span class="s2">);</span>
+        <span class="s2">}</span>
+    <span class="s2">}</span>
+<span class="s2">}</span></pre>
+</body>
+</html>
