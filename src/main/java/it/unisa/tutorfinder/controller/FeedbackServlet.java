@@ -102,7 +102,7 @@ public class FeedbackServlet extends HttpServlet {
                 return;
             }
 
-            String erroreValidazione = ValidationUtil.validaDatiFeedback(valutazione, commento);
+            String erroreValidazione = ValidationUtil.validaDatiFeedback(idPrenotazione, valutazione, commento);
             if (erroreValidazione != null) {
                 request.setAttribute("errore", erroreValidazione);
                 request.setAttribute("sessione", dettagli);
@@ -112,14 +112,13 @@ public class FeedbackServlet extends HttpServlet {
 
             int idTutor = (int) dettagli.get("idTutor");
             Recensione recensione = new Recensione(
-                    idPrenotazione,
-                    richiedente.getIdUtente(),
-                    idTutor,
                     valutazione,
-                    commento
+                    commento,
+                    new java.sql.Date(System.currentTimeMillis()),
+                    idPrenotazione
             );
 
-            if (recensioneDAO.doSaveAndUpdateMedia(recensione)) {
+            if (recensioneDAO.doSaveAndUpdateMedia(recensione, idTutor)) {
                 response.sendRedirect(request.getContextPath() + "/SessioniRichiedenteServlet?msg=recensita");
             } else {
                 request.setAttribute("errore", "Impossibile salvare la recensione. Riprova.");

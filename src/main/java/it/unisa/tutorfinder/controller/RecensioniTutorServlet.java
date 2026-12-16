@@ -37,12 +37,12 @@ public class RecensioniTutorServlet extends HttpServlet {
 
         try {
             // Aggiorna la media valutazione del tutor in sessione con il dato più recente dal DB
-            Utente aggiornato = utenteDAO.doRetrieveById(tutor.getIdUtente());
+            Utente aggiornato = utenteDAO.selezionaProfiloUtente(tutor.getIdUtente());
             if (aggiornato instanceof Tutor tutorAggiornato) {
                 session.setAttribute("utente", tutorAggiornato);
             }
 
-            List> recensioni = recensioneDAO.doRetrieveByTutor(tutor.getIdUtente());
+            List<Map<String, Object>> recensioni = recensioneDAO.doRetrieveByTutor(tutor.getIdUtente());
             request.setAttribute("recensioniList", recensioni);
             request.getRequestDispatcher("/recensioniTutor.jsp").forward(request, response);
 

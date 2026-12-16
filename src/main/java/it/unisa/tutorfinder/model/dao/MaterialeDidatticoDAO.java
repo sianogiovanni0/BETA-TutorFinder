@@ -116,7 +116,7 @@ public class MaterialeDidatticoDAO {
      * opzionalmente filtrati per un singolo Richiedente destinatario.
      */
     public List doRetrieveByTutor(int idTutor, Integer idRichiedenteFiltro) throws SQLException {
-        List lista = new ArrayList<>();
+        List <Map<String, Object>> lista= new ArrayList<>();
         StringBuilder sql = new StringBuilder(
                 "SELECT m.IDMateriale, m.Titolo, m.PercorsoFile, m.Formato, m.DataCaricamento, " +
                         "m.IDRichiedente, u.Nome AS NomeRichiedente, u.Cognome AS CognomeRichiedente " +

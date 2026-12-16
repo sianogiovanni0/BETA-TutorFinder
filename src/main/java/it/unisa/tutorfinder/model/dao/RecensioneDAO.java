@@ -1,7 +1,6 @@
 package it.unisa.tutorfinder.model.dao;
 
 import it.unisa.tutorfinder.model.bean.Recensione;
-import it.unisa.tutorfinder.model.dao.ConnectionPool;
 
 import java.sql.*;
 import java.util.ArrayList;
@@ -16,14 +15,14 @@ public class RecensioneDAO {
      * sia nello stato 'Completata' e non sia già stata recensita.
      */
     public Map<String, Object> getDettagliPrenotazioneValutabile(int idPrenotazione, int idRichiedente) throws SQLException {
-        String sql = "SELECT p.IDPrenotazione, p.IDTutor, p.Stato, m.NomeMateria, " +
+        String sql = "SELECT p.IDPrenotazione, s.IDTutor, p.Stato, m.NomeMateria, " +
                 "u.Nome AS NomeTutor, u.Cognome AS CognomeTutor, " +
-                "s.DataLezione, s.OraInizio, s.OraFine, " +
+                "s.Data AS DataLezione, s.OraInizio, s.OraFine, " +
                 "(SELECT COUNT(*) FROM Recensione r WHERE r.IDPrenotazione = p.IDPrenotazione) AS GiaRecensita " +
                 "FROM Prenotazione p " +
+                "JOIN Slot_Disponibilita s ON p.IDSlot = s.IDSlot " +
                 "JOIN Materia m ON p.IDMateria = m.IDMateria " +
-                "JOIN Utente u ON p.IDTutor = u.IDUtente " +
-                "JOIN SlotDisponibilita s ON p.IDSlot = s.IDSlot " +
+                "JOIN Utente u ON s.IDTutor = u.IDUtente " +
                 "WHERE p.IDPrenotazione = ? AND p.IDRichiedente = ?";
 
         try (Connection con = ConnectionPool.getConnection();
@@ -56,11 +55,14 @@ public class RecensioneDAO {
      * Inserisce una nuova recensione e ricalcola automaticamente la MediaValutazione
      * del Tutor in un'unica transazione atomica.
      */
-    public boolean doSaveAndUpdateMedia(Recensione r) throws SQLException {
-        String sqlInsert = "INSERT INTO Recensione (IDPrenotazione, IDRichiedente, IDTutor, Valutazione, Commento, DataRecensione) " +
-                "VALUES (?, ?, ?, ?, ?, NOW())";
-        String sqlAvg = "SELECT COALESCE(ROUND(AVG(Valutazione), 2), 0.00) AS NuovaMedia " +
-                "FROM Recensione WHERE IDTutor = ?";
+    public boolean doSaveAndUpdateMedia(Recensione r, int idTutor) throws SQLException {
+        String sqlInsert = "INSERT INTO Recensione (Voto, Commento, Data, IDPrenotazione) " +
+                "VALUES (?, ?, ?, ?)";
+        String sqlAvg = "SELECT COALESCE(ROUND(AVG(r.Voto), 2), 0.00) AS NuovaMedia " +
+                "FROM Recensione r " +
+                "JOIN Prenotazione p ON r.IDPrenotazione = p.IDPrenotazione " +
+                "JOIN Slot_Disponibilita s ON p.IDSlot = s.IDSlot " +
+                "WHERE s.IDTutor = ?";
         String sqlUpdateTutor = "UPDATE Tutor SET MediaValutazione = ? WHERE IDUtente = ?";
 
         Connection con = null;
@@ -73,15 +75,14 @@ public class RecensioneDAO {
             con.setAutoCommit(false);
 
             psInsert = con.prepareStatement(sqlInsert);
-            psInsert.setInt(1, r.getIdPrenotazione());
-            psInsert.setInt(2, r.getIdRichiedente());
-            psInsert.setInt(3, r.getIdTutor());
-            psInsert.setInt(4, r.getValutazione());
+            psInsert.setInt(1, r.getVoto());
             if (r.getCommento() != null && !r.getCommento().trim().isEmpty()) {
-                psInsert.setString(5, r.getCommento().trim());
+                psInsert.setString(2, r.getCommento().trim());
             } else {
-                psInsert.setNull(5, Types.VARCHAR);
+                psInsert.setNull(2, Types.VARCHAR);
             }
+            psInsert.setDate(3, r.getData() != null ? r.getData() : new Date(System.currentTimeMillis()));
+            psInsert.setInt(4, r.getIdPrenotazione());
 
             if (psInsert.executeUpdate() == 0) {
                 con.rollback();
@@ -90,7 +91,7 @@ public class RecensioneDAO {
 
             double nuovaMedia = 0.0;
             psAvg = con.prepareStatement(sqlAvg);
-            psAvg.setInt(1, r.getIdTutor());
+            psAvg.setInt(1, idTutor);
             try (ResultSet rs = psAvg.executeQuery()) {
                 if (rs.next()) {
                     nuovaMedia = rs.getDouble("NuovaMedia");
@@ -99,7 +100,7 @@ public class RecensioneDAO {
 
             psUpdate = con.prepareStatement(sqlUpdateTutor);
             psUpdate.setDouble(1, nuovaMedia);
-            psUpdate.setInt(2, r.getIdTutor());
+            psUpdate.setInt(2, idTutor);
             psUpdate.executeUpdate();
 
             con.commit();
@@ -121,18 +122,19 @@ public class RecensioneDAO {
     /**
      * Recupera tutte le recensioni ricevute da un Tutor, ordinate dalla più recente.
      */
-    public List> doRetrieveByTutor(int idTutor) throws SQLException {
-        String sql = "SELECT r.IDRecensione, r.Valutazione, r.Commento, r.DataRecensione, " +
+    public List<Map<String, Object>> doRetrieveByTutor(int idTutor) throws SQLException {
+        String sql = "SELECT r.IDRecensione, r.Voto, r.Commento, r.Data, " +
                 "u.Nome AS NomeRichiedente, u.Cognome AS CognomeRichiedente, " +
                 "m.NomeMateria " +
                 "FROM Recensione r " +
-                "JOIN Utente u ON r.IDRichiedente = u.IDUtente " +
                 "JOIN Prenotazione p ON r.IDPrenotazione = p.IDPrenotazione " +
+                "JOIN Slot_Disponibilita s ON p.IDSlot = s.IDSlot " +
+                "JOIN Utente u ON p.IDRichiedente = u.IDUtente " +
                 "JOIN Materia m ON p.IDMateria = m.IDMateria " +
-                "WHERE r.IDTutor = ? " +
-                "ORDER BY r.DataRecensione DESC";
+                "WHERE s.IDTutor = ? " +
+                "ORDER BY r.Data DESC, r.IDRecensione DESC";
 
-        List> lista = new ArrayList<>();
+        List<Map<String, Object>> lista = new ArrayList<>();
 
         try (Connection con = ConnectionPool.getConnection();
              PreparedStatement ps = con.prepareStatement(sql)) {
@@ -143,9 +145,9 @@ public class RecensioneDAO {
                 while (rs.next()) {
                     Map<String, Object> item = new HashMap<>();
                     item.put("idRecensione", rs.getInt("IDRecensione"));
-                    item.put("valutazione", rs.getInt("Valutazione"));
+                    item.put("valutazione", rs.getInt("Voto"));
                     item.put("commento", rs.getString("Commento"));
-                    item.put("dataRecensione", rs.getTimestamp("DataRecensione"));
+                    item.put("dataRecensione", rs.getDate("Data"));
                     item.put("nomeRichiedente", rs.getString("NomeRichiedente"));
                     item.put("cognomeRichiedente", rs.getString("CognomeRichiedente"));
                     item.put("nomeMateria", rs.getString("NomeMateria"));

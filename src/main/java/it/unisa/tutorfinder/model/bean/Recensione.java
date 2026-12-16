@@ -14,6 +14,13 @@ public class Recensione implements Serializable {
 
     public Recensione() {}
 
+    public Recensione(int voto, String commento, Date data, int idPrenotazione) {
+        this.voto = voto;
+        this.commento = commento;
+        this.data = data;
+        this.idPrenotazione = idPrenotazione;
+    }
+
     public Recensione(int idRecensione, int voto, String commento, Date data, int idPrenotazione) {
         this.idRecensione = idRecensione;
         this.voto = voto;

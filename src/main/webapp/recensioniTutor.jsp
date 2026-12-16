@@ -19,7 +19,7 @@
 <header class="navbar">
     <div class="navbar-inner" style="max-width: 1180px;">
         <a href="${pageContext.request.contextPath}/DashboardTutorServlet" class="brand-logo" style="display: flex; align-items: center;">
-            <img src="${pageContext.request.contextPath}/images/Logo_TutorFinder.jpeg" alt="TutorFinder" style="height: 48px; width: auto; object-fit: contain;">
+            <img src="${pageContext.request.contextPath}/images/Logo_TutorFinder.jpeg" alt="TutorFinder" style="height: 100px; width: auto; object-fit: contain;">
         </a>
 
         <div class="nav-actions" style="margin-right: 0; gap: 0.75rem; display: flex; align-items: center;">
@@ -99,7 +99,7 @@
                                         ★ ${rec.valutazione} / 5
                                     </span>
                                 <span style="font-size: 0.82rem; color: var(--text-muted);">
-                                        <fmt:formatDate value="${rec.dataRecensione}" pattern="dd/MM/yyyy HH:mm"/>
+                                        <fmt:formatDate value="${rec.dataRecensione}" pattern="dd/MM/yyyy"/>
                                     </span>
                             </div>
                         </div>
