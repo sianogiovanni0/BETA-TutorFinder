@@ -1,11 +1,19 @@
 package it.unisa.tutorfinder.controller;
 
 import it.unisa.tutorfinder.model.bean.MaterialeDidattico;
+import it.unisa.tutorfinder.model.bean.Utente;
 import it.unisa.tutorfinder.model.dao.MaterialeDidatticoDAO;
+import it.unisa.tutorfinder.util.ErrorManager;
+import it.unisa.tutorfinder.util.ValidationUtil;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.annotation.WebServlet;
-import jakarta.servlet.http.*;
-import java.io.*;
+import jakarta.servlet.http.HttpServlet;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
+import jakarta.servlet.http.HttpSession;
+
+import java.io.File;
+import java.io.IOException;
 import java.nio.file.Files;
 import java.sql.SQLException;
 
@@ -17,32 +25,63 @@ public class DownloadMaterialeServlet extends HttpServlet {
             throws ServletException, IOException {
 
         HttpSession session = request.getSession(false);
-        if (session == null || session.getAttribute("idUtente") == null) {
+        Utente utente = (session != null) ? (Utente) session.getAttribute("utente") : null;
+
+        if (utente == null) {
             response.sendRedirect(request.getContextPath() + "/login.jsp");
             return;
         }
 
-        int idUtenteLoggato = (Integer) session.getAttribute("idUtente");
-        int idMateriale = Integer.parseInt(request.getParameter("idMateriale"));
+        String idMaterialeStr = request.getParameter("idMateriale");
+        if (ValidationUtil.isBlank(idMaterialeStr)) {
+            ErrorManager.notificaAnomalia(
+                    request, response, "DownloadMaterialeServlet",
+                    "Identificativo del materiale mancante.", "400", null
+            );
+            return;
+        }
+
+        int idMateriale;
+        try {
+            idMateriale = Integer.parseInt(idMaterialeStr);
+        } catch (NumberFormatException e) {
+            ErrorManager.notificaAnomalia(
+                    request, response, "DownloadMaterialeServlet",
+                    "Identificativo del materiale non valido.", "400", e
+            );
+            return;
+        }
+
+        int idUtenteLoggato = utente.getIdUtente();
 
         try {
             MaterialeDidatticoDAO dao = new MaterialeDidatticoDAO();
-            MaterialeDidattico mat = dao.doRetrieveById(idMateriale);
+            MaterialeDidattico mat = dao.doRetrieveByKey(idMateriale);
 
             if (mat == null) {
-                response.sendError(HttpServletResponse.SC_NOT_FOUND);
+                ErrorManager.notificaAnomalia(
+                        request, response, "DownloadMaterialeServlet",
+                        "Il materiale didattico richiesto non esiste.", "404", null
+                );
                 return;
             }
 
             // SICUREZZA: solo il Tutor autore o il singolo Richiedente destinatario possono scaricarlo
             if (idUtenteLoggato != mat.getIdTutor() && idUtenteLoggato != mat.getIdRichiedente()) {
-                response.sendError(HttpServletResponse.SC_FORBIDDEN, "Non sei autorizzato ad accedere a questo materiale.");
+                ErrorManager.notificaAnomalia(
+                        request, response, "DownloadMaterialeServlet",
+                        "Non sei autorizzato ad accedere a questo materiale.", "403", null
+                );
                 return;
             }
 
-            File file = new File(getServletContext().getRealPath("") + File.separator + mat.getPercorsoFile());
+            String basePath = getServletContext().getRealPath("");
+            File file = new File(basePath + File.separator + mat.getPercorsoFile());
             if (!file.exists()) {
-                response.sendError(HttpServletResponse.SC_NOT_FOUND, "File non trovato sul server.");
+                ErrorManager.notificaAnomalia(
+                        request, response, "DownloadMaterialeServlet",
+                        "File non trovato sul server.", "404", null
+                );
                 return;
             }
 
@@ -52,7 +91,10 @@ public class DownloadMaterialeServlet extends HttpServlet {
             Files.copy(file.toPath(), response.getOutputStream());
 
         } catch (SQLException e) {
-            throw new ServletException("Errore durante il download del materiale", e);
+            ErrorManager.notificaAnomalia(
+                    request, response, "DownloadMaterialeServlet",
+                    "Errore di database durante il download del materiale.", "500", e
+            );
         }
     }
 }
