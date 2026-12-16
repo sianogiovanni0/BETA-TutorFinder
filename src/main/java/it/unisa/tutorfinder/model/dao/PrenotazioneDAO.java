@@ -1,17 +1,18 @@
 package it.unisa.tutorfinder.model.dao;
 
 import it.unisa.tutorfinder.model.bean.Prenotazione;
-import it.unisa.tutorfinder.model.bean.Richiedente;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.sql.Connection;
+import java.sql.Date;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Statement;
 import java.sql.Time;
 import java.time.Duration;
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -20,8 +21,8 @@ import java.util.Map;
 public class PrenotazioneDAO {
 
     /**
-     * Inserisce una nuova prenotazione in stato 'In Attesa' e imposta lo slot corrispondente su 'Occupato'
-     * in un'unica transazione atomica.
+     * Servizio: InserisciRichiestaPrenotazione
+     * Inserisce una nuova prenotazione in stato 'In Attesa' e imposta lo slot su 'Occupato'.
      */
     public boolean doSave(Prenotazione p) throws SQLException {
         String checkSlotSql = "SELECT StatoSlot FROM Slot_Disponibilita WHERE IDSlot = ? FOR UPDATE";
@@ -95,9 +96,6 @@ public class PrenotazioneDAO {
         }
     }
 
-    /**
-     * Recupera una singola prenotazione tramite IDPrenotazione.
-     */
     public Prenotazione doRetrieveByKey(int idPrenotazione) throws SQLException {
         String sql = "SELECT IDPrenotazione, DataPrenotazione, ModalitaScelta, Tariffa, Stato, " +
                 "IDRichiedente, IDSlot, IDMateria FROM Prenotazione WHERE IDPrenotazione = ?";
@@ -121,9 +119,6 @@ public class PrenotazioneDAO {
         }
     }
 
-    /**
-     * Recupera tutte le prenotazioni registrate.
-     */
     public List<Prenotazione> doRetrieveAll() throws SQLException {
         List<Prenotazione> lista = new ArrayList<>();
         String sql = "SELECT IDPrenotazione, DataPrenotazione, ModalitaScelta, Tariffa, Stato, " +
@@ -146,15 +141,13 @@ public class PrenotazioneDAO {
         }
     }
 
-    /**
-     * Recupera tutte le prenotazioni effettuate da un Richiedente (con dettagli di Tutor, Slot e Materia).
-     */
-    public List< Map< String, Object > > doRetrieveByRichiedente(int idRichiedente) throws SQLException {
-        List< Map< String, Object > > lista = new ArrayList<>();
+    public List<Map<String, Object>> doRetrieveByRichiedente(int idRichiedente) throws SQLException {
+        List<Map<String, Object>> lista = new ArrayList<>();
         String sql = "SELECT p.IDPrenotazione, p.DataPrenotazione, p.ModalitaScelta, p.Tariffa, p.Stato, " +
                 "s.IDSlot, s.Data AS DataLezione, s.OraInizio, s.OraFine, " +
                 "m.IDMateria, m.NomeMateria, " +
-                "u.IDUtente AS IDTutor, u.Nome AS NomeTutor, u.Cognome AS CognomeTutor " +
+                "u.IDUtente AS IDTutor, u.Nome AS NomeTutor, u.Cognome AS CognomeTutor, " +
+                "(SELECT COUNT(*) FROM Recensione rec WHERE rec.IDPrenotazione = p.IDPrenotazione) AS GiaRecensita " +
                 "FROM Prenotazione p " +
                 "JOIN Slot_Disponibilita s ON p.IDSlot = s.IDSlot " +
                 "JOIN Materia m ON p.IDMateria = m.IDMateria " +
@@ -170,9 +163,15 @@ public class PrenotazioneDAO {
                 ps.setInt(1, idRichiedente);
                 try (ResultSet rs = ps.executeQuery()) {
                     while (rs.next()) {
+                        Date dataLezione = rs.getDate("DataLezione");
                         Time inizio = rs.getTime("OraInizio");
                         Time fine = rs.getTime("OraFine");
                         double ore = calcolaOre(inizio, fine);
+
+                        // Verifica se mancano almeno 24 ore all'inizio della lezione (per abilitare il tasto Annulla nella UI)
+                        LocalDateTime inizioLezione = LocalDateTime.of(dataLezione.toLocalDate(), inizio.toLocalTime());
+                        boolean annullabile24h = ("In Attesa".equals(rs.getString("Stato")) || "Confermata".equals(rs.getString("Stato")))
+                                && Duration.between(LocalDateTime.now(), inizioLezione).toHours() >= 24;
 
                         Map<String, Object> row = new HashMap<>();
                         row.put("idPrenotazione", rs.getInt("IDPrenotazione"));
@@ -181,7 +180,7 @@ public class PrenotazioneDAO {
                         row.put("tariffa", rs.getBigDecimal("Tariffa"));
                         row.put("stato", rs.getString("Stato"));
                         row.put("idSlot", rs.getInt("IDSlot"));
-                        row.put("dataLezione", rs.getDate("DataLezione"));
+                        row.put("dataLezione", dataLezione);
                         row.put("oraInizio", inizio);
                         row.put("oraFine", fine);
                         row.put("oreLezione", ore);
@@ -190,6 +189,8 @@ public class PrenotazioneDAO {
                         row.put("idTutor", rs.getInt("IDTutor"));
                         row.put("nomeTutor", rs.getString("NomeTutor"));
                         row.put("cognomeTutor", rs.getString("CognomeTutor"));
+                        row.put("giaRecensita", rs.getInt("GiaRecensita") > 0);
+                        row.put("annullabile24h", annullabile24h);
                         lista.add(row);
                     }
                 }
@@ -202,11 +203,8 @@ public class PrenotazioneDAO {
         }
     }
 
-    /**
-     * Recupera tutte le prenotazioni (in attesa e storico) relative a uno specifico Tutor.
-     */
-    public List< Map< String, Object > > doRetrieveByTutor(int idTutor) throws SQLException {
-        List< Map< String, Object > > lista = new ArrayList<>();
+    public List<Map<String, Object>> doRetrieveByTutor(int idTutor) throws SQLException {
+        List<Map<String, Object>> lista = new ArrayList<>();
         String sql = "SELECT p.IDPrenotazione, p.DataPrenotazione, p.ModalitaScelta, p.Tariffa, p.Stato, " +
                 "s.IDSlot, s.Data AS DataLezione, s.OraInizio, s.OraFine, " +
                 "m.NomeMateria, " +
@@ -263,15 +261,13 @@ public class PrenotazioneDAO {
         }
     }
 
-    /**
-     * Restituisce l'elenco distinto dei Richiedenti che hanno prenotato almeno una lezione con il Tutor.
-     */
-    public List<Richiedente> doRetrieveStudentiByTutor(int idTutor) throws SQLException {
-        List<Richiedente> studenti = new ArrayList<>();
-        String sql = "SELECT DISTINCT u.IDUtente, u.Nome, u.Cognome, u.Email " +
+    public List<Map<String, Object>> doRetrieveStudentiByTutor(int idTutor) throws SQLException {
+        List<Map<String, Object>> studenti = new ArrayList<>();
+        String sql = "SELECT DISTINCT u.IDUtente, u.Nome, u.Cognome, u.Email, r.CorsoDiLaurea, r.AnnoIscrizione " +
                 "FROM Prenotazione p " +
                 "JOIN Slot_Disponibilita s ON p.IDSlot = s.IDSlot " +
                 "JOIN Utente u ON p.IDRichiedente = u.IDUtente " +
+                "JOIN Richiedente r ON u.IDUtente = r.IDUtente " +
                 "WHERE s.IDTutor = ? AND p.Stato IN ('In Attesa', 'Confermata', 'Completata') " +
                 "ORDER BY u.Cognome ASC, u.Nome ASC";
 
@@ -283,11 +279,13 @@ public class PrenotazioneDAO {
                 ps.setInt(1, idTutor);
                 try (ResultSet rs = ps.executeQuery()) {
                     while (rs.next()) {
-                        Richiedente s = new Richiedente();
-                        s.setIdUtente(rs.getInt("IDUtente"));
-                        s.setNome(rs.getString("Nome"));
-                        s.setCognome(rs.getString("Cognome"));
-                        s.setEmail(rs.getString("Email"));
+                        Map<String, Object> s = new HashMap<>();
+                        s.put("idRichiedente", rs.getInt("IDUtente"));
+                        s.put("nome", rs.getString("Nome"));
+                        s.put("cognome", rs.getString("Cognome"));
+                        s.put("email", rs.getString("Email"));
+                        s.put("corsoDiLaurea", rs.getString("CorsoDiLaurea"));
+                        s.put("annoIscrizione", rs.getInt("AnnoIscrizione"));
                         studenti.add(s);
                     }
                 }
@@ -301,10 +299,7 @@ public class PrenotazioneDAO {
     }
 
     /**
-     * Aggiorna lo stato di una prenotazione in transazione atomica e sincronizza lo StatoSlot:
-     * - 'Confermata' -> Slot diventa 'Occupato'
-     * - 'Completata' -> Slot resta 'Occupato'
-     * - 'Annullata'  -> Slot torna 'Disponibile'
+     * Servizio: AggiornaStatoPrenotazione (lato Tutor)
      */
     public boolean aggiornaStatoPrenotazione(int idPrenotazione, int idTutor, String nuovoStato) throws SQLException {
         String selectSql = "SELECT p.IDSlot, p.Stato FROM Prenotazione p " +
@@ -381,8 +376,116 @@ public class PrenotazioneDAO {
     }
 
     /**
-     * Elimina una prenotazione tramite IDPrenotazione e libera lo slot se la prenotazione era attiva.
+     * Servizio: AnnullaPrenotazione24h (lato Richiedente)
+     * Consente l'annullamento solo se mancano almeno 24 ore all'inizio della lezione e libera lo slot.
      */
+    public boolean annullaPrenotazione24h(int idPrenotazione, int idRichiedente) throws SQLException {
+        String selectSql = "SELECT p.IDSlot, p.Stato, s.Data, s.OraInizio " +
+                "FROM Prenotazione p " +
+                "JOIN Slot_Disponibilita s ON p.IDSlot = s.IDSlot " +
+                "WHERE p.IDPrenotazione = ? AND p.IDRichiedente = ? FOR UPDATE";
+        String updatePrenSql = "UPDATE Prenotazione SET Stato = 'Annullata' WHERE IDPrenotazione = ?";
+        String updateSlotSql = "UPDATE Slot_Disponibilita SET StatoSlot = 'Disponibile' WHERE IDSlot = ?";
+
+        Connection con = null;
+        try {
+            con = ConnectionPool.getConnection();
+            con.setAutoCommit(false);
+
+            int idSlot;
+            try (PreparedStatement psSel = con.prepareStatement(selectSql)) {
+                psSel.setInt(1, idPrenotazione);
+                psSel.setInt(2, idRichiedente);
+                try (ResultSet rs = psSel.executeQuery()) {
+                    if (!rs.next()) {
+                        con.rollback();
+                        return false;
+                    }
+                    String stato = rs.getString("Stato");
+                    if (!"In Attesa".equals(stato) && !"Confermata".equals(stato)) {
+                        con.rollback();
+                        return false;
+                    }
+                    LocalDateTime inizioLezione = LocalDateTime.of(
+                            rs.getDate("Data").toLocalDate(),
+                            rs.getTime("OraInizio").toLocalTime()
+                    );
+                    if (Duration.between(LocalDateTime.now(), inizioLezione).toHours() < 24) {
+                        con.rollback();
+                        return false;
+                    }
+                    idSlot = rs.getInt("IDSlot");
+                }
+            }
+
+            try (PreparedStatement psPren = con.prepareStatement(updatePrenSql)) {
+                psPren.setInt(1, idPrenotazione);
+                psPren.executeUpdate();
+            }
+
+            try (PreparedStatement psSlot = con.prepareStatement(updateSlotSql)) {
+                psSlot.setInt(1, idSlot);
+                psSlot.executeUpdate();
+            }
+
+            con.commit();
+            return true;
+        } catch (SQLException e) {
+            if (con != null) con.rollback();
+            throw e;
+        } finally {
+            if (con != null) {
+                con.setAutoCommit(true);
+                ConnectionPool.releaseConnection(con);
+            }
+        }
+    }
+
+    /**
+     * Servizio: GeneraStoricoEReportOre (lato Tutor)
+     * Restituisce totale lezioni completate, totale ore svolte e compenso totale maturato.
+     */
+    public Map<String, Object> generaReportOreTutor(int idTutor) throws SQLException {
+        String sql = "SELECT s.OraInizio, s.OraFine, p.Tariffa " +
+                "FROM Prenotazione p " +
+                "JOIN Slot_Disponibilita s ON p.IDSlot = s.IDSlot " +
+                "WHERE s.IDTutor = ? AND p.Stato = 'Completata'";
+
+        int lezioniCompletate = 0;
+        double totaleOre = 0.0;
+        BigDecimal guadagnoTotale = BigDecimal.ZERO;
+
+        Connection con = null;
+        try {
+            con = ConnectionPool.getConnection();
+            try (PreparedStatement ps = con.prepareStatement(sql)) {
+                ps.setInt(1, idTutor);
+                try (ResultSet rs = ps.executeQuery()) {
+                    while (rs.next()) {
+                        lezioniCompletate++;
+                        double ore = calcolaOre(rs.getTime("OraInizio"), rs.getTime("OraFine"));
+                        totaleOre += ore;
+                        BigDecimal tariffa = rs.getBigDecimal("Tariffa");
+                        if (tariffa != null) {
+                            guadagnoTotale = guadagnoTotale.add(
+                                    tariffa.multiply(BigDecimal.valueOf(ore)).setScale(2, RoundingMode.HALF_UP)
+                            );
+                        }
+                    }
+                }
+            }
+            Map<String, Object> report = new HashMap<>();
+            report.put("lezioniCompletate", lezioniCompletate);
+            report.put("totaleOre", Math.round(totaleOre * 100.0) / 100.0);
+            report.put("guadagnoTotale", guadagnoTotale);
+            return report;
+        } finally {
+            if (con != null) {
+                ConnectionPool.releaseConnection(con);
+            }
+        }
+    }
+
     public boolean doDelete(int idPrenotazione) throws SQLException {
         String selectSql = "SELECT IDSlot, Stato FROM Prenotazione WHERE IDPrenotazione = ? FOR UPDATE";
         String deleteSql = "DELETE FROM Prenotazione WHERE IDPrenotazione = ?";
@@ -428,36 +531,20 @@ public class PrenotazioneDAO {
             return true;
 
         } catch (SQLException e) {
-            if (con != null) {
-                try {
-                    con.rollback();
-                } catch (SQLException ex) {
-                    e.addSuppressed(ex);
-                }
-            }
+            if (con != null) con.rollback();
             throw e;
         } finally {
             if (con != null) {
-                try {
-                    con.setAutoCommit(true);
-                } finally {
-                    ConnectionPool.releaseConnection(con);
-                }
+                con.setAutoCommit(true);
+                ConnectionPool.releaseConnection(con);
             }
         }
     }
 
     private double calcolaOre(Time inizio, Time fine) {
-        if (inizio == null || fine == null) {
-            return 0.0;
-        }
+        if (inizio == null || fine == null) return 0.0;
         long minuti = Duration.between(inizio.toLocalTime(), fine.toLocalTime()).toMinutes();
-        if (minuti < 0) {
-            minuti += 24 * 60;
-        }
-        return BigDecimal.valueOf(minuti / 60.0)
-                .setScale(2, RoundingMode.HALF_UP)
-                .doubleValue();
+        return Math.round((minuti / 60.0) * 100.0) / 100.0;
     }
 
     private Prenotazione extractFromResultSet(ResultSet rs) throws SQLException {
