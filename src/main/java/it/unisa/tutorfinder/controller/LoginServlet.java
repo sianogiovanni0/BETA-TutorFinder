@@ -52,7 +52,7 @@ public class LoginServlet extends HttpServlet {
                 response.sendRedirect(request.getContextPath() + "/CercaTutorServlet");
             } else if (utente instanceof Tutor) {
                 session.setAttribute("ruolo", "TUTOR");
-                response.sendRedirect(request.getContextPath() + "/dashboardTutor.jsp");
+                response.sendRedirect(request.getContextPath() + "/DashboardTutorServlet");
             } else {
                 response.sendRedirect(request.getContextPath() + "/index.jsp");
             }

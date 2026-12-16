@@ -10,7 +10,7 @@
             <c:redirect url="/cercaTutorServlet"/>
         </c:when>
         <c:when test="${sessionScope.ruolo == 'TUTOR'}">
-            <c:redirect url="/dashboardTutor.jsp"/>
+            <c:redirect url="/DashboardTutorServlet"/>
         </c:when>
     </c:choose>
 </c:if>
@@ -21,15 +21,16 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>TutorFinder - Piattaforma di Tutorato Universitario</title>
-    <link rel="stylesheet" href="${pageContext.request.contextPath}/css/style.css">
+    <link rel="stylesheet" href="${pageContext.request.contextPath}/css/style.css?v=2">
 </head>
 <body>
 
 <!-- Navbar con Login e Registrati affiancati -->
 <header class="navbar">
     <div class="navbar-inner">
-        <a href="${pageContext.request.contextPath}/index.jsp" class="brand-logo">TutorFinder</a>
-
+        <a href="${pageContext.request.contextPath}/CercaTutorServlet" class="brand-logo" style="display: flex; align-items: center;">
+            <img src="${pageContext.request.contextPath}/images/Logo_TutorFinder.jpeg" alt="TutorFinder" style="height: 100px; width: auto; object-fit: contain;">
+        </a>
         <nav class="nav-actions">
             <a href="${pageContext.request.contextPath}/registrazioneRichiedente.jsp" class="btn btn-primary nav-btn">
                 Registrazione Richiedente

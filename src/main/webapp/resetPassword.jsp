@@ -7,14 +7,14 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Nuova Password - TutorFinder</title>
-    <link rel="stylesheet" href="${pageContext.request.contextPath}/css/style.css">
+    <link rel="stylesheet" href="${pageContext.request.contextPath}/css/style.css?v=2">
   </head>
   <body>
     <main class="auth-wrapper">
       <section class="auth-card">
         <div class="auth-card-header">
-          <a href="${pageContext.request.contextPath}/index.jsp" class="brand-logo" style="font-size: 1.75rem; display: block; margin-bottom: 0.5rem;">
-            TutorFinder
+          <a href="${pageContext.request.contextPath}/CercaTutorServlet" class="brand-logo" style="display: flex; align-items: center;">
+            <img src="${pageContext.request.contextPath}/images/Logo_TutorFinder.jpeg" alt="TutorFinder" style="height: 100px; width: auto; object-fit: contain;">
           </a>
           <p>Imposta una nuova password</p>
         </div>

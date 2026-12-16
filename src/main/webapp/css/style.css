@@ -3,10 +3,12 @@
     --bg-card: #FFFFFF;
     --primary-blue: #1D5CE5;
     --primary-blue-hover: #1648B8;
+    --primary-color: var(--primary-blue);
     --text-dark: #111827;
     --text-muted: #6B7280;
     --border-light: #D1D5DB;
     --border-subtle: #E5E7EB;
+    --border-color: var(--border-subtle);
     --radius-card: 16px;
     --radius-btn: 8px;
 }
@@ -59,12 +61,32 @@ body {
 }
 
 .nav-btn {
+    white-space: nowrap;
     width: auto;
     margin: 0;
     padding: 0.55rem 1.25rem;
     font-size: 0.9rem;
 }
-
+.user-dropdown {
+    display: none; position: absolute; right: 0; top: calc(100% + 0.5rem);
+    background: #FFFFFF; border: 1px solid var(--border-subtle); border-radius: 12px;
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.08); min-width: 215px; z-index: 1000;
+    padding: 0.4rem 0; animation: fadeInDropdown 0.15s ease-out;
+}
+.user-dropdown.open { display: block; }
+.user-dropdown a, .user-dropdown .active-page {
+    display: block; padding: 0.6rem 1rem; text-decoration: none; font-size: 0.9rem; transition: background-color 0.15s;
+}
+.user-dropdown a { color: var(--text-dark); }
+.user-dropdown a:hover { background-color: #F3F4F6; }
+.user-dropdown .active-page { color: var(--primary-blue); font-weight: 600; background-color: #EFF6FF; cursor: default; pointer-events: none; }
+@keyframes fadeInDropdown {
+    from {
+        opacity: 0; transform: translateY(-6px);
+    } to {
+        opacity: 1; transform: translateY(0);
+    }
+}
 /* =========================================
    2. BOTTONI E FORM CONDIVISI
    ========================================= */
