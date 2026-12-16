@@ -12,7 +12,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Cerca Tutor - TutorFinder</title>
-    <link rel="stylesheet" href="${pageContext.request.contextPath}/css/style.css">
+    <link rel="stylesheet" href="${pageContext.request.contextPath}/css/style.css?v=2">
     <style>
         /* Stili dedicati alla dashboard di ricerca (MU_03) */
         .top-search-form {
@@ -325,10 +325,11 @@
 </head>
 <body>
 
-<!-- Navbar (stile MU_03 con menu profilo a tendina) -->
 <header class="navbar">
     <div class="navbar-inner" style="max-width: 1180px;">
-        <a href="${pageContext.request.contextPath}/CercaTutorServlet" class="brand-logo">TutorFinder</a>
+        <a href="${pageContext.request.contextPath}/CercaTutorServlet" class="brand-logo" style="display: flex; align-items: center;">
+            <img src="${pageContext.request.contextPath}/images/Logo_TutorFinder.jpeg" alt="TutorFinder" style="height: 100px; width: auto; object-fit: contain;">
+        </a>
 
         <form action="${pageContext.request.contextPath}/CercaTutorServlet" method="GET" class="top-search-form">
             <input type="text" name="keyword" class="top-search-input"
@@ -336,33 +337,20 @@
                    value="${fn:escapeXml(param.keyword)}">
         </form>
 
-        <!-- Menu Profilo Utente -->
-        <div class="profile-menu-container">
-            <button type="button" id="profileMenuBtn" class="profile-trigger">
-                <div class="profile-info-text">
-                    <strong>${sessionScope.utente.nome} ${sessionScope.utente.cognome}</strong>
-                    <span>${sessionScope.utente.corsoDiLaurea} • Imm. ${sessionScope.utente.annoIscrizione}</span>
-                </div>
-                <div class="avatar-circle">
-                    ${fn:substring(sessionScope.utente.nome, 0, 1)}${fn:substring(sessionScope.utente.cognome, 0, 1)}
-                </div>
+        <div class="user-menu" style="position: relative;">
+            <button type="button" id="userMenuBtn" class="btn btn-outline-primary nav-btn"
+                    style="display: flex; width: auto; align-items: center; gap: 0.4rem;">
+                <span>${sessionScope.utente.nome} ${sessionScope.utente.cognome}</span>
+                <span style="font-size: 0.75rem;">▾</span>
             </button>
 
-            <div id="profileDropdown" class="profile-dropdown">
-                <div class="dropdown-header">
-                    <strong>${sessionScope.utente.nome} ${sessionScope.utente.cognome}</strong>
-                    <p>${sessionScope.utente.email}</p>
-                    <p>${sessionScope.utente.corsoDiLaurea} (${sessionScope.utente.annoIscrizione})</p>
-                </div>
-                <a href="${pageContext.request.contextPath}/SessioniRichiedenteServlet" class="dropdown-link">
-                    Le mie Sessioni
-                </a>
-                <a href="${pageContext.request.contextPath}/modificaProfilo.jsp" class="btn btn-outline-primary" style="margin: 0.5rem 0; padding: 0.45rem 0.75rem; font-size: 0.85rem;">
-                    Gestisci Profilo
-                </a>
-                <a href="${pageContext.request.contextPath}/LogoutServlet" class="dropdown-link" style="color: #B91C1C; margin-top: 0.25rem;">
-                    Esci dall'account
-                </a>
+            <div id="userDropdown" class="user-dropdown">
+                <a href="${pageContext.request.contextPath}/modificaProfilo.jsp">Il mio Profilo</a>
+                <span class="active-page">Cerca Tutor</span>
+                <a href="${pageContext.request.contextPath}/SessioniRichiedenteServlet">Le mie Sessioni</a>
+                <a href="${pageContext.request.contextPath}/MaterialiRichiedenteServlet">Materiali Didattici</a>
+                <div style="height: 1px; background-color: var(--border-subtle); margin: 0.35rem 0;"></div>
+                <a href="${pageContext.request.contextPath}/LogoutServlet" style="color: #B91C1C; font-weight: 600;">Esci</a>
             </div>
         </div>
     </div>
@@ -530,7 +518,7 @@
                                        class="btn btn-outline-neutral">
                                         Vedi Profilo
                                     </a>
-                                    <a href="${pageContext.request.contextPath}/PrenotaSessioneServlet?idTutor=${tutor.idUtente}"
+                                    <a href="${pageContext.request.contextPath}/ProfiloTutorServlet?idTutor=${t.idUtente}"
                                        class="btn btn-primary">
                                         Prenota Lezione
                                     </a>
@@ -551,18 +539,14 @@
 
 <!-- Apertura/chiusura menu profilo -->
 <script>
-    const profileBtn = document.getElementById("profileMenuBtn");
-    const profileDropdown = document.getElementById("profileDropdown");
-
-    profileBtn.addEventListener("click", function (e) {
+    const userMenuBtn = document.getElementById("userMenuBtn");
+    const userDropdown = document.getElementById("userDropdown");
+    userMenuBtn.addEventListener("click", (e) => {
         e.stopPropagation();
-        profileDropdown.classList.toggle("open");
+        userDropdown.classList.toggle("open");
     });
-
-    document.addEventListener("click", function () {
-        profileDropdown.classList.remove("open");
-    });
+    document.addEventListener("click", () => userDropdown.classList.remove("open"));
 </script>
-
 </body>
+
 </html>

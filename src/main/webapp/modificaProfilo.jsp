@@ -11,17 +11,37 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Modifica Profilo - TutorFinder</title>
-    <link rel="stylesheet" href="${pageContext.request.contextPath}/css/style.css">
+    <link rel="stylesheet" href="${pageContext.request.contextPath}/css/style.css?v=2">
 </head>
 <body>
 
 <header class="navbar">
     <div class="navbar-inner" style="max-width: 1180px;">
-        <a href="${pageContext.request.contextPath}/CercaTutorServlet" class="brand-logo">TutorFinder</a>
-        <div class="nav-actions" style="margin-right: 0;">
+        <a href="${pageContext.request.contextPath}/CercaTutorServlet" class="brand-logo" style="display: flex; align-items: center;">
+            <img src="${pageContext.request.contextPath}/images/Logo_TutorFinder.jpeg" alt="TutorFinder" style="height: 100px; width: auto; object-fit: contain;">
+        </a>
+
+        <div class="nav-actions" style="margin-right: 0; gap: 0.75rem; display: flex; align-items: center;">
             <a href="${pageContext.request.contextPath}/CercaTutorServlet" class="btn btn-outline-neutral nav-btn">
-                ‹ Torna alla ricerca
+                ‹ Cerca Tutor
             </a>
+
+            <div class="user-menu" style="position: relative;">
+                <button type="button" id="userMenuBtn" class="btn btn-outline-primary nav-btn"
+                        style="display: flex; width: auto; align-items: center; gap: 0.4rem;">
+                    <span>${sessionScope.utente.nome} ${sessionScope.utente.cognome}</span>
+                    <span style="font-size: 0.75rem;">▾</span>
+                </button>
+
+                <div id="userDropdown" class="user-dropdown">
+                    <span class="active-page">Il mio Profilo</span>
+                    <a href="${pageContext.request.contextPath}/CercaTutorServlet">Cerca Tutor</a>
+                    <a href="${pageContext.request.contextPath}/SessioniRichiedenteServlet">Le mie Sessioni</a>
+                    <a href="${pageContext.request.contextPath}/MaterialiRichiedenteServlet">Materiali Didattici</a>
+                    <div style="height: 1px; background-color: var(--border-subtle); margin: 0.35rem 0;"></div>
+                    <a href="${pageContext.request.contextPath}/LogoutServlet" style="color: #B91C1C; font-weight: 600;">Esci</a>
+                </div>
+            </div>
         </div>
     </div>
 </header>
@@ -112,6 +132,16 @@
 </main>
 
 <script>
+    // Gestione menu a tendina utente
+    const userMenuBtn = document.getElementById("userMenuBtn");
+    const userDropdown = document.getElementById("userDropdown");
+    userMenuBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        userDropdown.classList.toggle("open");
+    });
+    document.addEventListener("click", () => userDropdown.classList.remove("open"));
+
+    // Validazione corrispondenza nuove password
     const form = document.getElementById("modificaProfiloForm");
     const nuovaPass = document.getElementById("nuovaPassword");
     const confermaPass = document.getElementById("confermaPassword");
